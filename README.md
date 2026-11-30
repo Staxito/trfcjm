@@ -1,53 +1,76 @@
-# trfcjm — page d'entrée
+# trfcjm — site
 
-Une page : le logo, sur le fond de sa propre encre. Un clic n'importe où mène au
-compte Instagram du collectif.
+Homepage du collectif : un plan libre sur grille de points, des vignettes
+posées comme sur la maquette, et la marque qui pivote avec la souris.
 
 En ligne sur **[trfcjm.com](https://trfcjm.com)** · Instagram :
 [@trfcjm](https://www.instagram.com/trfcjm/)
 
 ```
-index.html      la page (une quinzaine de lignes)
-styles.css      les styles
-assets/         le logo
-CNAME           le domaine, écrit par GitHub Pages
+index.html        la page
+styles.css        les styles
+app.js            la rotation de la marque
+assets/mark.svg   la marque
+assets/works/     les vignettes (01 à 05)
+CNAME             le domaine, écrit par GitHub Pages
 ```
 
-Aucune dépendance, aucune étape de build, aucune police à télécharger.
-Double-clique sur `index.html` pour la voir.
+Pas de build, pas de framework. Double-clique sur `index.html` pour voir la
+page. Seule dépendance externe : la police Poppins, servie par Google Fonts.
 
-## Deux choix qui méritent une explication
+## Mettre vos images
 
-**Le fond est `#1D1D1D`** — l'encre exacte relevée dans le PNG du logo, pas un
-noir approché.
+Écrase les fichiers `assets/works/01.jpg` … `05.jpg` **en gardant les mêmes
+noms**. Rien d'autre à modifier.
 
-**Le logo n'a pas été retouché pour autant**, et c'est voulu. Dans le fichier
-d'origine, le corps du mot est `#1D1D1D` et l'intérieur des lettres `#F5F5F6`.
-Posé sur un fond de sa propre encre, le corps disparaît : il reste le wordmark
-en blanc, et la fleur — qui n'est pas grise mais blanc cassé — cesse d'être un
-filigrane pour devenir une vraie marque. Le logo fonctionne donc tel quel sur
-fond sombre, sans fichier alternatif à maintenir.
+Les images sont recadrées en carré (`object-fit: cover`), donc le centre de
+l'image est ce qui restera visible. Un JPEG de 1200 px de côté suffit
+largement.
 
-## Modifier
+Pour ajouter une sixième vignette : copie un bloc `<figure class="tile">` dans
+`index.html`, donne-lui `tile--6`, et ajoute sa position dans `styles.css` à
+côté des autres (`left` / `top` en pourcentages).
 
-- **La destination du lien** : attribut `href` de la balise `<a class="stage">`
-  dans `index.html`.
-- **La taille du logo** : `.logo { width: … }` dans `styles.css`
-  (`min(560px, 82vw)` — la première valeur borne le bureau, la seconde le mobile).
-- **Le fond** : la variable `--ink` en haut de `styles.css`. Pense à changer aussi
-  la balise `<meta name="theme-color">` dans `index.html`, qui colore la barre du
-  navigateur sur mobile.
+## À remplir
 
-Pour une redirection automatique vers Instagram plutôt qu'un clic, ajouter dans
-le `<head>` : `<meta http-equiv="refresh" content="0; url=https://www.instagram.com/trfcjm/">`.
-Le logo ne serait alors plus visible — d'où le choix du lien.
+| Où | Quoi |
+|---|---|
+| `index.html`, menu principal | Les cinq liens pointent sur `#` — les pages n'existent pas encore |
+| `index.html`, lien `spotify` | L'adresse du profil Spotify du collectif |
+| `assets/works/` | Les cinq vraies images |
+
+Le lien Instagram est déjà le bon.
+
+## Comment c'est construit
+
+**Le plan est en pourcentages du viewport**, pas en grille. C'est ce qui permet
+aux vignettes de garder leur disposition dispersée quelle que soit la taille de
+l'écran. Sous 820 px cette composition ne tient plus — les vignettes se
+chevaucheraient — donc la page repasse en colonne, avec des décalages alternés
+qui gardent un peu du désordre d'origine.
+
+**La rotation de la marque** (`app.js`) suit la position horizontale de la
+souris, bornée à ±18°. Le mouvement est lissé : à chaque image, la marque
+rattrape 8 % de l'écart qui la sépare de sa cible, au lieu d'être collée au
+curseur — sinon le mouvement est nerveux. La boucle d'animation s'arrête quand
+la marque est arrivée, elle ne tourne donc pas en continu. Les visiteurs qui ont
+activé « réduire les animations » n'ont aucune rotation.
+
+**Les valeurs viennent de la maquette**, relevées dans le fichier : fond
+`#F3F3F3`, points `#EDEDED` tous les 16 px, encre `#18181B`. Les points font 2 px
+et non 1 : Chrome rend ces dégradés sans anticrénelage et arrondit au pixel, si
+bien qu'en dessous de 2 px la texture était deux fois moins dense que l'original.
+
+**La police est Poppins**, géométrique à `a` unijambiste, la plus proche de la
+maquette parmi les polices libres. Pour en changer, c'est la règle
+`font-family` de `body` dans `styles.css`, et le `<link>` dans `index.html`.
 
 ## Mise en ligne
 
 GitHub Pages sert la branche `main` à la racine. Chaque `git push` met le site à
 jour en une minute environ.
 
-DNS, chez IONOS : quatre enregistrements `A` sur `@` vers les adresses de GitHub
-Pages, et un `CNAME` sur `www` vers `staxito.github.io`. Les enregistrements
-`MX`, `SPF`, `autodiscover` et `_dmarc` servent à la messagerie du domaine et ne
-doivent pas être supprimés.
+DNS, chez IONOS : quatre `A` sur `@` vers les adresses de GitHub Pages, un
+`CNAME` sur `www` vers `staxito.github.io`. Les enregistrements `MX`, `SPF`,
+`autodiscover` et `_dmarc` servent à la messagerie du domaine et ne doivent pas
+être supprimés.

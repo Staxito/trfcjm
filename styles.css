@@ -1,60 +1,157 @@
 /* ============================================================
-   trfcjm — page d'entrée
-   Le logo, sur le fond de sa propre encre. Un clic n'importe où
-   mène au compte Instagram du collectif.
+   trfcjm — homepage
+   Un plan libre : les vignettes sont posées en pourcentages du
+   viewport, comme sur la maquette, et suivent donc la taille de
+   l'écran au lieu de se recaler sur une grille.
+   Valeurs relevées dans la maquette : fond #F3F3F3, points
+   #EDEDED tous les 16 px, encre #18181B.
    ============================================================ */
 
 :root {
-  /* Relevé dans le PNG du logo : c'est l'encre du mot, pas un noir approché. */
-  --ink: #1d1d1d;
+  --paper: #f3f3f3;
+  --dot: #ededed;
+  --ink: #18181b;
+  --grid: 16px;
 }
 
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 
-html, body {
-  height: 100%;
-  margin: 0;
-  background: var(--ink);
-}
+html, body { height: 100%; margin: 0; }
 
 body {
-  /* Visible pendant le chargement de l'image, et derrière la barre d'URL
-     sur mobile quand elle se rétracte. */
-  overscroll-behavior: none;
+  background-color: var(--paper);
+  /* La grille de points, en un seul dégradé répété : pas d'image à charger.
+     2 px : Chrome rend ces points sans anticrénelage et les arrondit au pixel ;
+     en dessous de 2 px la texture était deux fois moins dense que la maquette. */
+  background-image: radial-gradient(var(--dot) 2px, transparent 2px);
+  background-size: var(--grid) var(--grid);
+  color: var(--ink);
+  font-family: Poppins, "Century Gothic", "Avenir Next", -apple-system,
+               BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
 }
 
-.stage {
-  /* dvh plutôt que vh : sur mobile, vh compte la barre d'adresse et
-     décale le logo hors du centre optique. */
+img { display: block; max-width: 100%; height: auto; }
+
+a { color: inherit; text-decoration: none; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+/* --- Le plan ------------------------------------------------ */
+
+.canvas {
+  position: relative;
+  width: 100%;
   min-height: 100dvh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
 }
 
-.logo {
-  width: min(560px, 82vw);
+/* --- Vignettes ---------------------------------------------- */
+
+.tile {
+  position: absolute;
+  margin: 0;
+  width: 16%;
+  aspect-ratio: 1;
+  background: #e8e8e8;
+  /* Le dégradé du fond traverserait l'image : un fond opaque l'en empêche. */
+}
+
+.tile img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Positions reprises de la maquette, converties en pourcentages. */
+.tile--1 { left: 3.5%;  top: 6.5%;  }
+.tile--2 { left: 39.4%; top: 5.5%;  }
+.tile--3 { left: 80.4%; top: 4.5%;  }
+.tile--4 { left: 22.6%; top: 50%;   }
+.tile--5 { left: 60.5%; top: 44.5%; }
+
+/* --- La marque ----------------------------------------------- */
+
+.mark {
+  position: absolute;
+  left: 48.2%;
+  top: 48.5%;
+  width: 4.3%;
+  min-width: 42px;
   height: auto;
-  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.3, 1), opacity 0.35s ease;
+  /* --spin est écrit par app.js au fil de la souris. */
+  transform: rotate(var(--spin, 0deg));
+  will-change: transform;
 }
 
-.stage:hover .logo,
-.stage:focus-visible .logo { transform: scale(1.03); }
+/* --- Menus ---------------------------------------------------- */
 
-.stage:active .logo { transform: scale(0.99); }
+.nav, .social { position: absolute; display: flex; flex-direction: column; }
 
-.stage:focus-visible {
-  outline: 2px solid #f5f5f6;
-  outline-offset: -1.25rem;
-  border-radius: 4px;
+.nav {
+  left: 4.1%;
+  bottom: 8%;
+  font-size: clamp(1rem, 1.55vw, 1.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
+.social {
+  right: 3.7%;
+  bottom: 4%;
+  flex-direction: row;
+  gap: 1.5rem;
+  font-size: clamp(0.75rem, 0.85vw, 0.9rem);
+}
+
+.nav a, .social a {
+  width: fit-content;
+  transition: opacity 0.2s ease;
+}
+
+.nav a:hover, .social a:hover { opacity: 0.45; }
+
+/* --- Mobile ---------------------------------------------------
+   Le plan libre ne tient pas sous 820 px : les vignettes se
+   chevaucheraient et le menu passerait dessous. On repasse donc
+   en flux vertical, ce qui reste fidèle à l'esprit sans casser.
+   -------------------------------------------------------------- */
+
+@media (max-width: 820px) {
+  .canvas {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    padding: 2.5rem 1.5rem 3rem;
+    overflow: visible;
+  }
+
+  .tile {
+    position: static;
+    width: min(320px, 72vw);
+  }
+
+  /* Décalages alternés : on garde un peu du désordre de la maquette. */
+  .tile--1, .tile--4 { align-self: flex-start; }
+  .tile--3, .tile--5 { align-self: flex-end; }
+
+  .mark {
+    position: static;
+    width: 56px;
+    min-width: 0;
+    margin: 0.5rem 0;
+  }
+
+  .nav, .social { position: static; align-items: center; }
+
+  .nav {
+    font-size: 1.5rem;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .social { flex-direction: row; font-size: 0.85rem; margin-top: 0.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .logo { transition: none; }
-  .stage:hover .logo,
-  .stage:focus-visible .logo,
-  .stage:active .logo { transform: none; opacity: 0.85; }
+  .mark { transform: none; }
+  .nav a, .social a { transition: none; }
 }

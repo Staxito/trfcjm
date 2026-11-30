@@ -7,25 +7,68 @@
 <title>trfcjm</title>
 <meta name="description" content="trfcjm — collectif créatif.">
 
-<link rel="icon" href="assets/trfcjm-logo.png">
-<meta name="theme-color" content="#1d1d1d">
+<link rel="icon" href="assets/mark.svg">
+<meta name="theme-color" content="#f3f3f3">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap"
+      rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 
 <meta property="og:title" content="trfcjm">
 <meta property="og:description" content="trfcjm — collectif créatif.">
-<meta property="og:image" content="assets/trfcjm-logo.png">
+<meta property="og:image" content="assets/mark.svg">
 <meta property="og:type" content="website">
 </head>
 
 <body>
 
-<!-- Toute la page est le lien : la cible de clic fait la taille de l'écran. -->
-<a class="stage" href="https://www.instagram.com/trfcjm/"
-   rel="noopener noreferrer"
-   aria-label="trfcjm — voir le compte Instagram du collectif">
-  <img class="logo" src="assets/trfcjm-logo.png" alt="trfcjm"
-       width="1891" height="638">
-</a>
+<main class="canvas">
 
+  <!-- Les vignettes. Pour mettre une vraie image : écrase le fichier
+       assets/works/0N.jpg en gardant le même nom, rien d'autre à changer. -->
+  <figure class="tile tile--1">
+    <img src="assets/works/01.jpg" alt="" width="600" height="600" loading="lazy">
+  </figure>
+
+  <figure class="tile tile--2">
+    <img src="assets/works/02.jpg" alt="" width="600" height="600" loading="lazy">
+  </figure>
+
+  <figure class="tile tile--3">
+    <img src="assets/works/03.jpg" alt="" width="600" height="600" loading="lazy">
+  </figure>
+
+  <figure class="tile tile--4">
+    <img src="assets/works/04.jpg" alt="" width="600" height="600" loading="lazy">
+  </figure>
+
+  <figure class="tile tile--5">
+    <img src="assets/works/05.jpg" alt="" width="600" height="600" loading="lazy">
+  </figure>
+
+  <!-- La marque. Elle pivote avec la souris — voir app.js. -->
+  <img class="mark" src="assets/mark.svg" alt="trfcjm" width="91" height="90">
+
+  <!-- À REMPLACER — ces pages n'existent pas encore, les liens ne mènent
+       nulle part. Mets les vraies adresses dans les href. -->
+  <nav class="nav" aria-label="Navigation principale">
+    <a href="#">about</a>
+    <a href="#">services</a>
+    <a href="#">works</a>
+    <a href="#">members</a>
+    <a href="#">book a meeting</a>
+  </nav>
+
+  <nav class="social" aria-label="Réseaux">
+    <!-- À REMPLACER — l'adresse du profil Spotify du collectif. -->
+    <a href="#">spotify</a>
+    <a href="https://www.instagram.com/trfcjm/" rel="noopener noreferrer">instagram</a>
+  </nav>
+
+</main>
+
+<script src="app.js"></script>
 </body>
 </html>
