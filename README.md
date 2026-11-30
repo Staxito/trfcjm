@@ -1,68 +1,53 @@
-# trfcjm — site
+# trfcjm — page d'entrée
 
-Site vitrine d'une page pour **trfcjm**, collectif créatif.
+Une page : le logo, sur le fond de sa propre encre. Un clic n'importe où mène au
+compte Instagram du collectif.
 
-Trois fichiers, aucune dépendance, aucune étape de build : du HTML et du CSS.
-La page s'affiche instantanément, fonctionne hors ligne et se modifie sans
-outil particulier.
+En ligne sur **[trfcjm.com](https://trfcjm.com)** · Instagram :
+[@trfcjm](https://www.instagram.com/trfcjm/)
 
 ```
-index.html      la page
+index.html      la page (une quinzaine de lignes)
 styles.css      les styles
 assets/         le logo
+CNAME           le domaine, écrit par GitHub Pages
 ```
 
-## Voir le site
+Aucune dépendance, aucune étape de build, aucune police à télécharger.
+Double-clique sur `index.html` pour la voir.
 
-Double-clique sur `index.html` : il s'ouvre dans ton navigateur.
+## Deux choix qui méritent une explication
 
-Pour un rendu identique à la mise en ligne (chemins absolus, partage réseau) :
+**Le fond est `#1D1D1D`** — l'encre exacte relevée dans le PNG du logo, pas un
+noir approché.
 
-```bash
-cd trfcjm
-python3 -m http.server 8000
-```
+**Le logo n'a pas été retouché pour autant**, et c'est voulu. Dans le fichier
+d'origine, le corps du mot est `#1D1D1D` et l'intérieur des lettres `#F5F5F6`.
+Posé sur un fond de sa propre encre, le corps disparaît : il reste le wordmark
+en blanc, et la fleur — qui n'est pas grise mais blanc cassé — cesse d'être un
+filigrane pour devenir une vraie marque. Le logo fonctionne donc tel quel sur
+fond sombre, sans fichier alternatif à maintenir.
 
-Puis ouvre http://localhost:8000.
+## Modifier
 
-## À remplir avant de publier
+- **La destination du lien** : attribut `href` de la balise `<a class="stage">`
+  dans `index.html`.
+- **La taille du logo** : `.logo { width: … }` dans `styles.css`
+  (`min(560px, 82vw)` — la première valeur borne le bureau, la seconde le mobile).
+- **Le fond** : la variable `--ink` en haut de `styles.css`. Pense à changer aussi
+  la balise `<meta name="theme-color">` dans `index.html`, qui colore la barre du
+  navigateur sur mobile.
 
-Le squelette est là, les textes sont des consignes à remplacer. Cherche
-`À REMPLACER` dans `index.html` — il y a quatre endroits :
+Pour une redirection automatique vers Instagram plutôt qu'un clic, ajouter dans
+le `<head>` : `<meta http-equiv="refresh" content="0; url=https://www.instagram.com/trfcjm/">`.
+Le logo ne serait alors plus visible — d'où le choix du lien.
 
-| Où | Quoi |
-|---|---|
-| Accroche (hero) | La phrase qui dit ce que vous faites et pour qui |
-| `01 — Le collectif` | Deux ou trois phrases de présentation |
-| `02 — Ce qu'on fait` | Vos vrais domaines (ajoute ou retire des blocs `<li class="card">`) |
-| Contact | **L'adresse email**, aux deux endroits : dans `href="mailto:…"` et dans le texte du lien |
+## Mise en ligne
 
-L'adresse `bonjour@trfcjm.com` est un exemple : elle n'existe probablement pas,
-un visiteur qui écrirait dessus n'aurait jamais de réponse.
+GitHub Pages sert la branche `main` à la racine. Chaque `git push` met le site à
+jour en une minute environ.
 
-Le lien Instagram, lui, est déjà le bon :
-[@trfcjm](https://www.instagram.com/trfcjm/).
-
-## Mettre en ligne (gratuit, avec GitHub Pages)
-
-Une fois le dépôt sur GitHub :
-
-1. Dépôt → **Settings** → **Pages**
-2. *Source* : **Deploy from a branch**
-3. *Branch* : `main`, dossier `/ (root)` → **Save**
-
-Le site est en ligne sur `https://<ton-compte>.github.io/trfcjm/` après une
-minute ou deux. Chaque `git push` le met à jour.
-
-Pour un nom de domaine à toi (`trfcjm.com`), même page *Pages*, champ
-**Custom domain**.
-
-## Choix techniques
-
-- **Pas de police à télécharger.** Les titres utilisent la police système, ce
-  qui évite un chargement réseau et un texte qui saute à l'affichage. Le
-  caractère du site vient du logo, du noir et blanc et de l'échelle.
-- **Pas de framework.** À cette taille, un framework ajouterait un build, des
-  dépendances à mettre à jour et aucun bénéfice.
-- `#1D1D1D` est l'encre exacte relevée dans le fichier du logo, pas un noir
-  approché.
+DNS, chez IONOS : quatre enregistrements `A` sur `@` vers les adresses de GitHub
+Pages, et un `CNAME` sur `www` vers `staxito.github.io`. Les enregistrements
+`MX`, `SPF`, `autodiscover` et `_dmarc` servent à la messagerie du domaine et ne
+doivent pas être supprimés.
