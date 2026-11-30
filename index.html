@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>trfcjm — collectif créatif</title>
+<meta name="description" content="trfcjm, collectif créatif.">
+
+<link rel="icon" href="assets/trfcjm-logo.png">
+<link rel="stylesheet" href="styles.css">
+
+<!-- Partage sur les réseaux. Remplacez l'URL par celle du site une fois en ligne. -->
+<meta property="og:title" content="trfcjm — collectif créatif">
+<meta property="og:description" content="trfcjm, collectif créatif.">
+<meta property="og:image" content="assets/trfcjm-logo.png">
+<meta property="og:type" content="website">
+</head>
+
+<body>
+
+<header class="hero">
+  <img class="hero__logo" src="assets/trfcjm-logo.png"
+       alt="trfcjm" width="1891" height="638">
+  <p class="hero__tagline">Collectif créatif</p>
+
+  <!-- À REMPLACER — une phrase qui dit ce que vous faites et pour qui. -->
+  <p class="hero__intro">
+    Une phrase pour dire ce que vous faites, pour qui, et ce qui vous distingue.
+  </p>
+
+  <a class="btn btn--dark" href="#contact">Nous écrire</a>
+</header>
+
+<main>
+
+  <section class="section" id="collectif">
+    <p class="section__num">01</p>
+    <h2 class="section__title">Le collectif</h2>
+    <div class="section__body">
+      <!-- À REMPLACER — deux ou trois phrases. -->
+      <p>
+        Présentez le collectif : qui vous êtes, ce qui vous réunit, depuis quand.
+        Deux ou trois phrases suffisent — le reste se voit sur Instagram.
+      </p>
+      <p>
+        Dites d'où vous venez et ce qui vous intéresse en ce moment.
+        Écrivez comme vous parlez.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="travail">
+    <p class="section__num">02</p>
+    <h2 class="section__title">Ce qu'on fait</h2>
+    <div class="section__body section__body--wide">
+      <!-- À REMPLACER — vos vrais domaines. Ajoutez ou retirez des blocs <li>. -->
+      <ul class="grid">
+        <li class="card">
+          <h3>Premier domaine</h3>
+          <p>Une ligne pour décrire ce que ça recouvre concrètement.</p>
+        </li>
+        <li class="card">
+          <h3>Deuxième domaine</h3>
+          <p>Une ligne pour décrire ce que ça recouvre concrètement.</p>
+        </li>
+        <li class="card">
+          <h3>Troisième domaine</h3>
+          <p>Une ligne pour décrire ce que ça recouvre concrètement.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="instagram">
+    <p class="section__num">03</p>
+    <h2 class="section__title">Nos derniers travaux</h2>
+    <div class="section__body">
+      <p>
+        Tout ce qu'on produit passe d'abord par Instagram&nbsp;: projets en cours,
+        coulisses, collaborations.
+      </p>
+      <a class="btn btn--dark" href="https://www.instagram.com/trfcjm/"
+         target="_blank" rel="noopener noreferrer">
+        @trfcjm sur Instagram
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<section class="contact" id="contact">
+  <h2 class="contact__title">Un projet&nbsp;?</h2>
+  <p class="contact__text">
+    Parlez-nous de ce que vous avez en tête. On répond à tout le monde.
+  </p>
+
+  <!-- À REMPLACER — mettez votre vraie adresse aux deux endroits (href et texte). -->
+  <a class="contact__mail" href="mailto:bonjour@trfcjm.com">bonjour@trfcjm.com</a>
+
+  <p class="contact__social">
+    <a href="https://www.instagram.com/trfcjm/" target="_blank" rel="noopener noreferrer">
+      Instagram
+    </a>
+  </p>
+</section>
+
+<footer class="footer">
+  <p>© <span id="year">2026</span> trfcjm — tous droits réservés.</p>
+</footer>
+
+<script>
+  // L'année se met à jour seule : une mention « © 2026 » périmée fait négligé.
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>
