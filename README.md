@@ -1,69 +1,90 @@
 # trfcjm — site
 
-Homepage du collectif : un plan libre sur grille de points, des vignettes
-posées comme sur la maquette, et la marque qui pivote avec la souris.
+Un plan plus grand que l'écran, qu'on fait glisser pour découvrir les projets.
+Les tuiles dérivent doucement ; au clic, la carte s'agrandit en modale par-dessus
+le plan resté visible et flouté.
 
 En ligne sur **[trfcjm.com](https://trfcjm.com)** · Instagram :
 [@trfcjm](https://www.instagram.com/trfcjm/)
 
 ```
-index.html        la page
+index.html        la page et les textes des projets
 styles.css        les styles
-app.js            la rotation de la marque
+app.js            glissement, dérive, modale
 assets/mark.svg   la marque
-assets/works/     les vignettes (01 à 05)
+assets/works/     les images des tuiles (01 à 08)
 CNAME             le domaine, écrit par GitHub Pages
 ```
 
 Pas de build, pas de framework. Double-clique sur `index.html` pour voir la
-page. Seule dépendance externe : la police Poppins, servie par Google Fonts.
+page. Seule dépendance externe : la police Familjen Grotesk, servie par Google
+Fonts.
 
-## Mettre vos images
+## Mettre vos projets
 
-Écrase les fichiers `assets/works/01.jpg` … `05.jpg` **en gardant les mêmes
-noms**. Rien d'autre à modifier.
+**Les images** : écrase `assets/works/01.jpg` … `08.jpg` **en gardant les mêmes
+noms**. Elles sont recadrées en carré, donc c'est le centre qui reste visible.
+1200 px de côté suffisent.
 
-Les images sont recadrées en carré (`object-fit: cover`), donc le centre de
-l'image est ce qui restera visible. Un JPEG de 1200 px de côté suffit
-largement.
+**Les textes** : dans `index.html`, chaque tuile contient un `<figcaption>` avec
+un titre, une description et une ligne de métadonnées. Ce bloc ne s'affiche pas
+sur le plan — c'est lui qui remplit la modale au clic. Les textes vivent donc
+dans le HTML, où ils restent éditables et lisibles par les moteurs de recherche,
+plutôt que cachés dans le JavaScript.
 
-Pour ajouter une sixième vignette : copie un bloc `<figure class="tile">` dans
-`index.html`, donne-lui `tile--6`, et ajoute sa position dans `styles.css` à
-côté des autres (`left` / `top` en pourcentages).
+**Ajouter une tuile** : copie un bloc `<figure class="tile">`, change le
+`--x` / `--y` / `--w` de son attribut `style` et le nom du fichier image.
+
+## Régler le plan
+
+| Ce que tu veux | Où |
+|---|---|
+| Resserrer ou étaler les tuiles | `--world-w` / `--world-h` dans `styles.css` |
+| Taille des tuiles | `--w` de chaque `<figure>` (en % du plan) |
+| Taille des tuiles sur mobile | `--tile-scale` dans la requête média |
+| Amplitude de la dérive | `alea(-16, 16)` dans `app.js` |
+| Inertie après le glissement | `FREIN` dans `app.js` |
+
+## Ce qui mérite une explication
+
+**Le seuil de 6 pixels.** Un clic tremble toujours un peu. Sans ce seuil entre
+« clic » et « glissement », ouvrir une tuile devenait impossible sur mobile.
+
+**La capture du pointeur arrive tard.** Capturer dès l'appui permettrait de
+glisser en sortant de l'écran — mais cela redirige l'évènement `click` vers le
+plan, et le bouton de la tuile ne le reçoit jamais. On ne capture donc qu'une
+fois le glissement engagé, cas où le clic est de toute façon annulé.
+
+**L'inertie freine à 0,90 par image.** La distance parcourue après le
+relâchement vaut à peu près la dernière vitesse divisée par `1 - FREIN`. À 0,94
+cela faisait seize fois la vitesse : le moindre geste vif projetait le plan
+contre ses bords. La vitesse est aussi lissée et bridée, car une seule image
+peut donner un écart aberrant.
+
+**`[hidden] { display: none !important }`.** L'attribut `hidden` ne masque un
+élément que si aucune règle ne lui redonne un `display`. La modale est en
+`display: grid` : sans cette ligne elle restait invisible mais présente, et
+interceptait tous les clics au centre de l'écran.
+
+**Les points de la grille font 2 px.** Chrome rend ces dégradés sans
+anticrénelage et les arrondit au pixel : en dessous de 2 px, la texture était
+deux fois moins dense que sur la maquette.
+
+**Rien ne tourne au repos.** La dérive est une animation CSS (le navigateur la
+gère), et les boucles d'inertie et de rotation s'arrêtent dès qu'elles sont
+arrivées. Les visiteurs qui ont activé « réduire les animations » n'ont ni
+dérive, ni rotation, ni expansion.
 
 ## À remplir
 
 | Où | Quoi |
 |---|---|
-| `index.html`, menu principal | Les cinq liens pointent sur `#` — les pages n'existent pas encore |
-| `index.html`, lien `spotify` | L'adresse du profil Spotify du collectif |
-| `assets/works/` | Les cinq vraies images |
+| Menu principal | Les cinq liens pointent sur `#` — les pages n'existent pas |
+| Lien `spotify` | L'adresse du profil du collectif |
+| `assets/works/` | Les huit vraies images |
+| `<figcaption>` | Les vrais titres et descriptions |
 
 Le lien Instagram est déjà le bon.
-
-## Comment c'est construit
-
-**Le plan est en pourcentages du viewport**, pas en grille. C'est ce qui permet
-aux vignettes de garder leur disposition dispersée quelle que soit la taille de
-l'écran. Sous 820 px cette composition ne tient plus — les vignettes se
-chevaucheraient — donc la page repasse en colonne, avec des décalages alternés
-qui gardent un peu du désordre d'origine.
-
-**La rotation de la marque** (`app.js`) suit la position horizontale de la
-souris, bornée à ±18°. Le mouvement est lissé : à chaque image, la marque
-rattrape 8 % de l'écart qui la sépare de sa cible, au lieu d'être collée au
-curseur — sinon le mouvement est nerveux. La boucle d'animation s'arrête quand
-la marque est arrivée, elle ne tourne donc pas en continu. Les visiteurs qui ont
-activé « réduire les animations » n'ont aucune rotation.
-
-**Les valeurs viennent de la maquette**, relevées dans le fichier : fond
-`#F3F3F3`, points `#EDEDED` tous les 16 px, encre `#18181B`. Les points font 2 px
-et non 1 : Chrome rend ces dégradés sans anticrénelage et arrondit au pixel, si
-bien qu'en dessous de 2 px la texture était deux fois moins dense que l'original.
-
-**La police est Poppins**, géométrique à `a` unijambiste, la plus proche de la
-maquette parmi les polices libres. Pour en changer, c'est la règle
-`font-family` de `body` dans `styles.css`, et le `<link>` dans `index.html`.
 
 ## Mise en ligne
 

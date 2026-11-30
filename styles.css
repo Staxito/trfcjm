@@ -1,8 +1,7 @@
 /* ============================================================
    trfcjm — homepage
-   Un plan libre : les vignettes sont posées en pourcentages du
-   viewport, comme sur la maquette, et suivent donc la taille de
-   l'écran au lieu de se recaler sur une grille.
+   Un plan plus grand que l'écran, qu'on fait glisser. Les tuiles
+   dérivent doucement, et s'ouvrent en modale par expansion.
    Valeurs relevées dans la maquette : fond #F3F3F3, points
    #EDEDED tous les 16 px, encre #18181B.
    ============================================================ */
@@ -12,6 +11,11 @@
   --dot: #ededed;
   --ink: #18181b;
   --grid: 16px;
+
+  /* Le plan déborde volontairement de l'écran : c'est ce qui donne
+     quelque chose à découvrir en glissant. */
+  --world-w: 2400px;
+  --world-h: 1700px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -19,75 +23,135 @@
 html, body { height: 100%; margin: 0; }
 
 body {
+  /* Pas de défilement : c'est le plan qu'on déplace, pas la page. */
+  overflow: hidden;
   background-color: var(--paper);
-  /* La grille de points, en un seul dégradé répété : pas d'image à charger.
-     2 px : Chrome rend ces points sans anticrénelage et les arrondit au pixel ;
-     en dessous de 2 px la texture était deux fois moins dense que la maquette. */
+  /* 2 px et non 1 : Chrome rend ces dégradés sans anticrénelage et arrondit
+     au pixel, si bien qu'en dessous la texture était deux fois moins dense
+     que la maquette. */
   background-image: radial-gradient(var(--dot) 2px, transparent 2px);
   background-size: var(--grid) var(--grid);
   color: var(--ink);
-  font-family: Poppins, "Century Gothic", "Avenir Next", -apple-system,
+  font-family: "Familjen Grotesk", "Helvetica Neue", -apple-system,
                BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
 }
 
 img { display: block; max-width: 100%; height: auto; }
-
 a { color: inherit; text-decoration: none; }
-
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
-/* --- Le plan ------------------------------------------------ */
+/* `hidden` ne masque un élément que si aucune règle ne lui redonne un
+   display. La modale est en `display: grid` : sans ce !important elle
+   restait invisible mais présente, et interceptait tous les clics. */
+[hidden] { display: none !important; }
 
-.canvas {
-  position: relative;
-  width: 100%;
-  min-height: 100dvh;
+/* --- Le plan glissant ---------------------------------------- */
+
+.stage {
+  position: fixed;
+  inset: 0;
   overflow: hidden;
+  cursor: grab;
+  /* Indispensable au tactile : sans ça le navigateur défile au lieu de
+     laisser le script gérer le glissement. */
+  touch-action: none;
 }
 
-/* --- Vignettes ---------------------------------------------- */
+.stage.is-dragging { cursor: grabbing; }
 
-.tile {
+.world {
   position: absolute;
-  margin: 0;
-  width: 16%;
-  aspect-ratio: 1;
-  background: #e8e8e8;
-  /* Le dégradé du fond traverserait l'image : un fond opaque l'en empêche. */
-}
-
-.tile img { width: 100%; height: 100%; object-fit: cover; }
-
-/* Positions reprises de la maquette, converties en pourcentages. */
-.tile--1 { left: 3.5%;  top: 6.5%;  }
-.tile--2 { left: 39.4%; top: 5.5%;  }
-.tile--3 { left: 80.4%; top: 4.5%;  }
-.tile--4 { left: 22.6%; top: 50%;   }
-.tile--5 { left: 60.5%; top: 44.5%; }
-
-/* --- La marque ----------------------------------------------- */
-
-.mark {
-  position: absolute;
-  left: 48.2%;
-  top: 48.5%;
-  width: 4.3%;
-  min-width: 42px;
-  height: auto;
-  /* --spin est écrit par app.js au fil de la souris. */
-  transform: rotate(var(--spin, 0deg));
+  top: 0;
+  left: 0;
+  width: var(--world-w);
+  height: var(--world-h);
+  /* --px / --py sont écrits par app.js. */
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
   will-change: transform;
 }
 
-/* --- Menus ---------------------------------------------------- */
+/* --- Tuiles --------------------------------------------------- */
 
-.nav, .social { position: absolute; display: flex; flex-direction: column; }
+.tile {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  /* --w est un pourcentage du plan. Sur mobile le plan est bien plus étroit,
+     donc le même pourcentage donnerait des vignettes minuscules : --tile-scale
+     les rattrape. */
+  width: calc(var(--w) * var(--tile-scale, 1));
+  margin: 0;
+}
+
+.tile__btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* La dérive est séparée du glissement : deux transformations sur deux
+   éléments imbriqués, elles se composent sans se marcher dessus. */
+.tile__drift {
+  display: block;
+  animation: drift var(--dur, 20s) ease-in-out var(--delay, 0s) infinite;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.tile__drift img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #e8e8e8;
+  transition: opacity 0.25s ease;
+}
+
+.tile__btn:hover .tile__drift img,
+.tile__btn:focus-visible .tile__drift img { opacity: 0.82; }
+
+/* La tuile ouverte est masquée : c'est la modale qui la représente. */
+.tile.is-open .tile__drift { opacity: 0; }
+
+@keyframes drift {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(var(--dx), calc(var(--dy) * -0.6)); }
+  50%  { transform: translate(calc(var(--dx) * -0.4), var(--dy)); }
+  75%  { transform: translate(calc(var(--dx) * -1), calc(var(--dy) * 0.35)); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Les légendes vivent dans le HTML pour rester éditables et indexables,
+   mais ne s'affichent que dans la modale. */
+.tile figcaption { display: none; }
+
+/* --- La marque ------------------------------------------------ */
+
+.mark {
+  position: absolute;
+  left: 44%;
+  top: 30%;
+  width: 72px;
+  height: auto;
+  transform: rotate(var(--spin, 0deg));
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* --- Chrome du site ------------------------------------------- */
+
+.nav, .social, .hint { position: fixed; z-index: 3; }
 
 .nav {
   left: 4.1%;
   bottom: 8%;
+  display: flex;
+  flex-direction: column;
   font-size: clamp(1rem, 1.55vw, 1.5rem);
   line-height: 1.12;
   letter-spacing: -0.01em;
@@ -96,62 +160,147 @@ a { color: inherit; text-decoration: none; }
 .social {
   right: 3.7%;
   bottom: 4%;
-  flex-direction: row;
+  display: flex;
   gap: 1.5rem;
   font-size: clamp(0.75rem, 0.85vw, 0.9rem);
 }
 
-.nav a, .social a {
-  width: fit-content;
-  transition: opacity 0.2s ease;
-}
-
+.nav a, .social a { width: fit-content; transition: opacity 0.2s ease; }
 .nav a:hover, .social a:hover { opacity: 0.45; }
 
+.hint {
+  left: 50%;
+  top: 2rem;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: #9a9a9e;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+
+.hint.is-gone { opacity: 0; }
+
+/* --- Modale ---------------------------------------------------
+   Volontairement pas plein écran : le plan reste visible derrière,
+   flouté, pour qu'on garde le fil de là où on était.
+   -------------------------------------------------------------- */
+
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  background: rgba(243, 243, 243, 0.45);
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.veil.is-on { opacity: 1; }
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 3rem);
+  pointer-events: none;
+}
+
+.sheet__panel {
+  position: relative;
+  width: min(880px, 100%);
+  max-height: min(78dvh, 760px);
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  background: #fff;
+  box-shadow: 0 32px 80px rgba(24, 24, 27, 0.18);
+  overflow: hidden;
+  pointer-events: auto;
+  transform-origin: top left;
+}
+
+.sheet__media { overflow: hidden; background: #e8e8e8; }
+
+.sheet__media img { width: 100%; height: 100%; object-fit: cover; }
+
+.sheet__body {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  overflow-y: auto;
+}
+
+.sheet__body h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.sheet__body p { margin: 0 0 1rem; line-height: 1.55; }
+
+.sheet__body .meta {
+  margin-top: 1.5rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: #76767c;
+}
+
+.sheet__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.sheet__close:hover { background: #fff; }
+
+/* Le contenu texte apparaît après l'expansion : pendant la transformation
+   il serait étiré par la mise à l'échelle. */
+.sheet__body, .sheet__close { opacity: 0; transition: opacity 0.25s ease 0.18s; }
+.sheet.is-on .sheet__body,
+.sheet.is-on .sheet__close { opacity: 1; }
+
 /* --- Mobile ---------------------------------------------------
-   Le plan libre ne tient pas sous 820 px : les vignettes se
-   chevaucheraient et le menu passerait dessous. On repasse donc
-   en flux vertical, ce qui reste fidèle à l'esprit sans casser.
+   Même plan glissant qu'au bureau : c'est l'intérêt de la page.
+   Seules les proportions changent.
    -------------------------------------------------------------- */
 
 @media (max-width: 820px) {
-  .canvas {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2rem;
-    padding: 2.5rem 1.5rem 3rem;
-    overflow: visible;
+  :root { --world-w: 1180px; --world-h: 1700px; --tile-scale: 1.9; }
+
+  .mark { width: 54px; }
+
+  .nav { font-size: 1.25rem; bottom: 6.5rem; left: 1.5rem; }
+  .social { right: auto; left: 1.5rem; bottom: 3rem; }
+
+  .sheet__panel {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    max-height: 82dvh;
   }
 
-  .tile {
-    position: static;
-    width: min(320px, 72vw);
-  }
-
-  /* Décalages alternés : on garde un peu du désordre de la maquette. */
-  .tile--1, .tile--4 { align-self: flex-start; }
-  .tile--3, .tile--5 { align-self: flex-end; }
-
-  .mark {
-    position: static;
-    width: 56px;
-    min-width: 0;
-    margin: 0.5rem 0;
-  }
-
-  .nav, .social { position: static; align-items: center; }
-
-  .nav {
-    font-size: 1.5rem;
-    line-height: 1.15;
-    text-align: center;
-  }
-
-  .social { flex-direction: row; font-size: 0.85rem; margin-top: 0.5rem; }
+  .sheet__media { max-height: 42dvh; }
 }
 
+/* --- Accessibilité -------------------------------------------- */
+
 @media (prefers-reduced-motion: reduce) {
+  .tile__drift { animation: none; }
   .mark { transform: none; }
-  .nav a, .social a { transition: none; }
+  .veil, .sheet__body, .sheet__close, .tile__drift img { transition: none; }
 }

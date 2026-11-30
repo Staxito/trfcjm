@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
 <title>trfcjm</title>
 <meta name="description" content="trfcjm — collectif créatif.">
@@ -12,7 +12,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap"
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&display=swap"
       rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 
@@ -24,50 +24,170 @@
 
 <body>
 
-<main class="canvas">
+<!-- Le plan. On le fait glisser pour explorer : les tuiles débordent
+     volontairement de l'écran. -->
+<div class="stage" id="stage">
+  <div class="world" id="world">
 
-  <!-- Les vignettes. Pour mettre une vraie image : écrase le fichier
-       assets/works/0N.jpg en gardant le même nom, rien d'autre à changer. -->
-  <figure class="tile tile--1">
-    <img src="assets/works/01.jpg" alt="" width="600" height="600" loading="lazy">
-  </figure>
+    <!-- Une tuile = une image + son <figcaption>. La légende n'est pas
+         affichée sur le plan : elle alimente la modale au clic. C'est donc
+         ici qu'on écrit les textes des projets, pas dans le JavaScript.
+         Pour l'image : écrase assets/works/0N.jpg en gardant le même nom. -->
 
-  <figure class="tile tile--2">
-    <img src="assets/works/02.jpg" alt="" width="600" height="600" loading="lazy">
-  </figure>
+    <figure class="tile" style="--x: 26%; --y: 30%; --w: 10.5%;">
+      <button class="tile__btn" type="button">
+        <span class="tile__drift">
+          <img src="assets/works/01.jpg" alt="" width="900" height="900">
+        </span>
+      </button>
+      <figcaption>
+        <h2>Projet 01</h2>
+        <!-- À REMPLACER — deux ou trois phrases sur le projet. -->
+        <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a
+          donné. Deux ou trois phrases suffisent.</p>
+        <p class="meta">2026 — direction artistique</p>
+      </figcaption>
+    </figure>
 
-  <figure class="tile tile--3">
-    <img src="assets/works/03.jpg" alt="" width="600" height="600" loading="lazy">
-  </figure>
+    <figure class="tile" style="--x: 52%; --y: 27%; --w: 9.5%;">
+      <button class="tile__btn" type="button">
+        <span class="tile__drift">
+          <img src="assets/works/02.jpg" alt="" width="900" height="900">
+        </span>
+      </button>
+      <figcaption>
+        <h2>Projet 02</h2>
+        <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a
+          donné.</p>
+        <p class="meta">2026 — photographie</p>
+      </figcaption>
+    </figure>
 
-  <figure class="tile tile--4">
-    <img src="assets/works/04.jpg" alt="" width="600" height="600" loading="lazy">
-  </figure>
+    <figure class="tile" style="--x: 38%; --y: 52%; --w: 11%;">
+      <button class="tile__btn" type="button">
+        <span class="tile__drift">
+          <img src="assets/works/03.jpg" alt="" width="900" height="900">
+        </span>
+      </button>
+      <figcaption>
+        <h2>Projet 03</h2>
+        <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a
+          donné.</p>
+        <p class="meta">2025 — identité visuelle</p>
+      </figcaption>
+    </figure>
 
-  <figure class="tile tile--5">
-    <img src="assets/works/05.jpg" alt="" width="600" height="600" loading="lazy">
-  </figure>
+    <figure class="tile" style="--x: 66%; --y: 56%; --w: 10%;">
+      <button class="tile__btn" type="button">
+        <span class="tile__drift">
+          <img src="assets/works/04.jpg" alt="" width="900" height="900">
+        </span>
+      </button>
+      <figcaption>
+        <h2>Projet 04</h2>
+        <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a
+          donné.</p>
+        <p class="meta">2025 — vidéo</p>
+      </figcaption>
+    </figure>
 
-  <!-- La marque. Elle pivote avec la souris — voir app.js. -->
-  <img class="mark" src="assets/mark.svg" alt="trfcjm" width="91" height="90">
+    <figure class="tile" style="--x: 71%; --y: 33%; --w: 9%;">
+      <button class="tile__btn" type="button">
+        <span class="tile__drift">
+          <img src="assets/works/05.jpg" alt="" width="900" height="900">
+        </span>
+      </button>
+      <figcaption>
+        <h2>Projet 05</h2>
+        <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a
+          donné.</p>
+        <p class="meta">2025 — scénographie</p>
+      </figcaption>
+    </figure>
 
-  <!-- À REMPLACER — ces pages n'existent pas encore, les liens ne mènent
-       nulle part. Mets les vraies adresses dans les href. -->
-  <nav class="nav" aria-label="Navigation principale">
-    <a href="#">about</a>
-    <a href="#">services</a>
-    <a href="#">works</a>
-    <a href="#">members</a>
-    <a href="#">book a meeting</a>
-  </nav>
+    <figure class="tile" style="--x: 9%;  --y: 66%; --w: 10%;">
+      <button class="tile__btn" type="button">
+        <span class="tile__drift">
+          <img src="assets/works/06.jpg" alt="" width="900" height="900">
+        </span>
+      </button>
+      <figcaption>
+        <h2>Projet 06</h2>
+        <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a
+          donné.</p>
+        <p class="meta">2024 — édition</p>
+      </figcaption>
+    </figure>
 
-  <nav class="social" aria-label="Réseaux">
-    <!-- À REMPLACER — l'adresse du profil Spotify du collectif. -->
-    <a href="#">spotify</a>
-    <a href="https://www.instagram.com/trfcjm/" rel="noopener noreferrer">instagram</a>
-  </nav>
+    <figure class="tile" style="--x: 85%; --y: 14%; --w: 9.5%;">
+      <button class="tile__btn" type="button">
+        <span class="tile__drift">
+          <img src="assets/works/07.jpg" alt="" width="900" height="900">
+        </span>
+      </button>
+      <figcaption>
+        <h2>Projet 07</h2>
+        <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a
+          donné.</p>
+        <p class="meta">2024 — son</p>
+      </figcaption>
+    </figure>
 
-</main>
+    <figure class="tile" style="--x: 45%; --y: 80%; --w: 10.5%;">
+      <button class="tile__btn" type="button">
+        <span class="tile__drift">
+          <img src="assets/works/08.jpg" alt="" width="900" height="900">
+        </span>
+      </button>
+      <figcaption>
+        <h2>Projet 08</h2>
+        <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a
+          donné.</p>
+        <p class="meta">2024 — mode</p>
+      </figcaption>
+    </figure>
+
+    <!-- La marque pivote avec la souris. Elle fait partie du plan, donc elle
+         se déplace avec lui. -->
+    <img class="mark" src="assets/mark.svg" alt="trfcjm" width="91" height="90">
+
+  </div>
+</div>
+
+<!-- Chrome du site : reste en place pendant qu'on explore. -->
+<!-- À REMPLACER — ces pages n'existent pas encore. -->
+<nav class="nav" aria-label="Navigation principale">
+  <a href="#">about</a>
+  <a href="#">services</a>
+  <a href="#">works</a>
+  <a href="#">members</a>
+  <a href="#">book a meeting</a>
+</nav>
+
+<nav class="social" aria-label="Réseaux">
+  <!-- À REMPLACER — l'adresse du profil Spotify. -->
+  <a href="#">spotify</a>
+  <a href="https://www.instagram.com/trfcjm/" rel="noopener noreferrer">instagram</a>
+</nav>
+
+<p class="hint" id="hint" aria-hidden="true">glisse pour explorer</p>
+
+<!-- La modale. Vide au départ : elle est remplie au clic avec la tuile. -->
+<div class="veil" id="veil" hidden></div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"
+     aria-labelledby="sheet-title" hidden>
+  <div class="sheet__panel" id="sheet-panel">
+    <button class="sheet__close" id="sheet-close" type="button" aria-label="Fermer">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.8"
+              fill="none" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div class="sheet__media"><img id="sheet-img" src="" alt=""></div>
+    <div class="sheet__body" id="sheet-body"></div>
+  </div>
+</div>
 
 <script src="app.js"></script>
 </body>
