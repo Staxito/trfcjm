@@ -1,8 +1,9 @@
 # trfcjm — site
 
-Un plan plus grand que l'écran, qu'on fait glisser pour découvrir les projets.
-Les tuiles dérivent doucement ; au clic, la carte s'agrandit en modale par-dessus
-le plan resté visible et flouté.
+Un plan **sans fin** qu'on fait glisser pour découvrir les projets : il se
+répète dans toutes les directions, on n'atteint jamais de bord. Les tuiles
+dérivent doucement, la marque reste au centre de l'écran, et au clic la carte
+s'agrandit en modale par-dessus le plan resté visible et flouté.
 
 En ligne sur **[trfcjm.com](https://trfcjm.com)** · Instagram :
 [@trfcjm](https://www.instagram.com/trfcjm/)
@@ -12,7 +13,7 @@ index.html        la page et les textes des projets
 styles.css        les styles
 app.js            glissement, dérive, modale
 assets/mark.svg   la marque
-assets/works/     les images des tuiles (01 à 08)
+assets/works/     les cinq images des projets (01 à 05, en WebP)
 CNAME             le domaine, écrit par GitHub Pages
 ```
 
@@ -22,9 +23,14 @@ Fonts.
 
 ## Mettre vos projets
 
-**Les images** : écrase `assets/works/01.jpg` … `08.jpg` **en gardant les mêmes
-noms**. Elles sont recadrées en carré, donc c'est le centre qui reste visible.
-1200 px de côté suffisent.
+**Les images** : écrase `assets/works/01.webp` … `05.webp` **en gardant les
+mêmes noms**. Elles sont recadrées en carré, donc c'est le centre qui reste
+visible ; 1200 px de côté suffisent.
+
+**Chaque projet est posé deux fois sur le plan**, à deux tailles et deux
+endroits — dix tuiles pour cinq projets. Avec cinq tuiles seulement, l'écran
+était quasi vide entre deux glissements. Comme le plan se répète de toute façon,
+revoir une image n'a rien d'anormal.
 
 **Les textes** : dans `index.html`, chaque tuile contient un `<figcaption>` avec
 un titre, une description et une ligne de métadonnées. Ce bloc ne s'affiche pas
@@ -40,12 +46,33 @@ plutôt que cachés dans le JavaScript.
 | Ce que tu veux | Où |
 |---|---|
 | Resserrer ou étaler les tuiles | `--world-w` / `--world-h` dans `styles.css` |
+| Position d'une tuile | `--x` / `--y` de son `<figure>` (en % du plan) |
 | Taille des tuiles | `--w` de chaque `<figure>` (en % du plan) |
 | Taille des tuiles sur mobile | `--tile-scale` dans la requête média |
 | Amplitude de la dérive | `alea(-16, 16)` dans `app.js` |
 | Inertie après le glissement | `FREIN` dans `app.js` |
 
 ## Ce qui mérite une explication
+
+**Le plan se répète en damier.** `app.js` crée trois copies du plan autour de
+l'originale et ramène le déplacement modulo sa taille : la copie d'origine
+couvre toujours un bord de l'écran, sa voisine le reste. Deux colonnes et deux
+rangées suffisent, à condition que le plan soit au moins aussi grand que la
+fenêtre — ce que le script garantit au chargement et à chaque redimensionnement.
+Les copies sont `aria-hidden` et hors tabulation : une seule version compte pour
+les lecteurs d'écran.
+
+**Le menu et la marque sont en fondu « différence ».** Ils passent devant des
+images très contrastées : en encre fixe, « about » disparaissait sur une tuile
+noire et la marque, désormais ancrée au centre, s'effaçait sur un fond sombre.
+Le fondu leur fait afficher l'inverse de ce qu'ils recouvrent — sombre sur le
+fond clair, clair sur une image noire. La marque est blanchie au préalable
+(`filter: invert(1)`), le fondu n'inversant le fond que si la source est
+blanche. Contraste mesuré : 18:1 pour le menu, 13:1 au pire pour la marque.
+
+**La sélection de texte est désactivée sur le plan.** Sans cela, glisser
+sélectionne le contenu et Chromium teinte toutes les images en bleu — ce qui se
+voit dès le premier geste.
 
 **Le seuil de 6 pixels.** Un clic tremble toujours un peu. Sans ce seuil entre
 « clic » et « glissement », ouvrir une tuile devenait impossible sur mobile.

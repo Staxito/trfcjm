@@ -1,9 +1,11 @@
-/* trfcjm — plan glissant, dérive des tuiles, ouverture en modale.
+/* trfcjm — plan infini, dérive des tuiles, ouverture en modale.
 
-   Trois morceaux indépendants :
-     1. la dérive        — valeurs aléatoires passées au CSS, qui anime
-     2. le glissement    — pointeur unifié souris/tactile, avec inertie
-     3. la modale        — expansion de la tuile vers le panneau (FLIP)
+   Quatre morceaux indépendants :
+     1. la dérive      — valeurs aléatoires passées au CSS, qui anime
+     2. la répétition  — le plan est cloné en damier, le déplacement est
+                         ramené modulo sa taille : plus aucun bord
+     3. le glissement  — pointeur unifié souris/tactile, avec inertie
+     4. la modale      — expansion de la tuile vers le panneau (FLIP)
 
    Rien ne tourne en boucle au repos : chaque animation s'arrête d'elle-même.
 */
@@ -13,6 +15,7 @@
   var calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var stage  = document.getElementById("stage");
+  var field  = document.getElementById("field");
   var world  = document.getElementById("world");
   var mark   = document.querySelector(".mark");
   var hint   = document.getElementById("hint");
@@ -22,20 +25,20 @@
   var sImg   = document.getElementById("sheet-img");
   var sBody  = document.getElementById("sheet-body");
   var sClose = document.getElementById("sheet-close");
-  var tiles  = [].slice.call(document.querySelectorAll(".tile"));
 
-  if (!stage || !world) return;
+  if (!stage || !field || !world) return;
 
   function alea(min, max) { return min + Math.random() * (max - min); }
 
   /* -----------------------------------------------------------
-     1. Dérive — chaque tuile reçoit sa propre amplitude, sa durée
-     et son décalage, pour qu'aucune ne bouge en rythme avec une autre.
+     1. Dérive — chaque tuile reçoit son amplitude, sa durée et son
+     décalage, pour qu'aucune ne bouge en rythme avec une autre.
+     Appliqué AVANT le clonage : une tuile et ses copies dérivent
+     alors à l'identique, ce qui est bien le but puisqu'elles
+     représentent le même projet.
      ----------------------------------------------------------- */
 
-  tiles.forEach(function (tile) {
-    var drift = tile.querySelector(".tile__drift");
-    if (!drift) return;
+  [].forEach.call(world.querySelectorAll(".tile__drift"), function (drift) {
     drift.style.setProperty("--dx", alea(-16, 16).toFixed(1) + "px");
     drift.style.setProperty("--dy", alea(-14, 14).toFixed(1) + "px");
     drift.style.setProperty("--dur", alea(14, 28).toFixed(1) + "s");
@@ -43,47 +46,89 @@
   });
 
   /* -----------------------------------------------------------
-     2. Glissement du plan
+     2. Répétition — un damier 2×2 de copies du plan.
+
+     Le déplacement est ramené dans [-W, 0) : la copie d'origine couvre
+     alors toujours le bord gauche de l'écran, et sa voisine de droite
+     le reste. Deux colonnes suffisent donc, à condition que le plan soit
+     au moins aussi large que la fenêtre — ce que `ajuster()` garantit.
+     ----------------------------------------------------------- */
+
+  var W = 0, H = 0;
+  var clones = [];
+
+  function creerClones() {
+    clones.forEach(function (c) { c.remove(); });
+    clones = [];
+    [[1, 0], [0, 1], [1, 1]].forEach(function (d) {
+      var c = world.cloneNode(true);
+      c.removeAttribute("id");
+      // Les copies sont décoratives : une seule version compte pour les
+      // lecteurs d'écran et pour la tabulation.
+      c.setAttribute("aria-hidden", "true");
+      [].forEach.call(c.querySelectorAll("button, a"), function (el) {
+        el.setAttribute("tabindex", "-1");
+      });
+      c.dataset.col = d[0];
+      c.dataset.row = d[1];
+      field.appendChild(c);
+      clones.push(c);
+    });
+  }
+
+  function ajuster() {
+    // Le plan doit couvrir au moins la fenêtre, sinon deux copies ne
+    // suffisent plus à masquer les bords.
+    var base = parseFloat(getComputedStyle(document.documentElement)
+      .getPropertyValue("--world-w")) || 2400;
+    var baseH = parseFloat(getComputedStyle(document.documentElement)
+      .getPropertyValue("--world-h")) || 1700;
+    W = Math.max(base, window.innerWidth + 1);
+    H = Math.max(baseH, window.innerHeight + 1);
+    world.style.width = W + "px";
+    world.style.height = H + "px";
+    clones.forEach(function (c) {
+      c.style.width = W + "px";
+      c.style.height = H + "px";
+      c.style.left = (c.dataset.col === "1" ? W : 0) + "px";
+      c.style.top = (c.dataset.row === "1" ? H : 0) + "px";
+    });
+  }
+
+  creerClones();
+  ajuster();
+
+  /* -----------------------------------------------------------
+     3. Glissement
      ----------------------------------------------------------- */
 
   var ouverte = null;              // la tuile actuellement ouverte en modale
-  var px = 0, py = 0;              // position courante du plan
+  var cx = 0, cy = 0;              // position de la caméra, sans borne
   var vx = 0, vy = 0;              // vitesse, pour l'inertie au relâchement
   var startX = 0, startY = 0, originX = 0, originY = 0;
   var lastX = 0, lastY = 0;
   var dragging = false, moved = false, glisse = 0;
 
-  function bornes() {
-    // Le plan est plus grand que l'écran : on l'empêche seulement de
-    // découvrir du vide au-delà de ses bords.
-    return {
-      minX: Math.min(0, stage.clientWidth - world.offsetWidth),
-      minY: Math.min(0, stage.clientHeight - world.offsetHeight)
-    };
-  }
+  // Modulo qui reste positif : en JavaScript, (-5 % 3) vaut -2.
+  function boucler(v, taille) { return ((v % taille) + taille) % taille - taille; }
 
   function poser(x, y) {
-    var b = bornes();
-    px = Math.max(b.minX, Math.min(0, x));
-    py = Math.max(b.minY, Math.min(0, y));
-    world.style.setProperty("--px", px + "px");
-    world.style.setProperty("--py", py + "px");
+    cx = x;
+    cy = y;
+    field.style.setProperty("--px", boucler(cx, W) + "px");
+    field.style.setProperty("--py", boucler(cy, H) + "px");
   }
 
-  // On démarre au centre du plan : il y a alors à découvrir dans toutes
-  // les directions, pas seulement vers la droite et vers le bas.
-  function centrer() {
-    var b = bornes();
-    poser(b.minX / 2, b.minY / 2);
-  }
+  poser(0, 0);
 
-  centrer();
-  window.addEventListener("resize", centrer);
+  window.addEventListener("resize", function () {
+    ajuster();
+    poser(cx, cy);
+  });
 
   // 0,90 et non 0,94 : la distance parcourue après le relâchement vaut à peu
   // près la dernière vitesse divisée par (1 - FREIN). À 0,94 cela faisait
-  // seize fois la vitesse, et le moindre geste vif projetait le plan contre
-  // ses bords.
+  // seize fois la vitesse, et le moindre geste vif emballait le plan.
   var FREIN = 0.90;
   var V_MAX = 36;   // px par image : au-delà, c'est un à-coup, pas une intention
 
@@ -92,7 +137,7 @@
   function inertie() {
     vx *= FREIN;
     vy *= FREIN;
-    poser(px + vx, py + vy);
+    poser(cx + vx, cy + vy);
     if (Math.abs(vx) > 0.15 || Math.abs(vy) > 0.15) {
       glisse = requestAnimationFrame(inertie);
     }
@@ -107,8 +152,8 @@
     vx = vy = 0;
     startX = lastX = e.clientX;
     startY = lastY = e.clientY;
-    originX = px;
-    originY = py;
+    originX = cx;
+    originY = cy;
     stage.classList.add("is-dragging");
     // Pas de setPointerCapture ici : capturer dès l'appui redirige le `click`
     // vers le plan, et le bouton de la tuile ne le reçoit jamais. On ne
@@ -122,7 +167,7 @@
     var dy = e.clientY - startY;
 
     // En deçà de 6 px on considère que c'est un clic qui tremble, pas un
-    // glissement : sans ce seuil, ouvrir une tuile devient impossible.
+    // glissement : sans ce seuil, ouvrir une tuile devient impossible au doigt.
     if (!moved && Math.abs(dx) + Math.abs(dy) > 6) {
       moved = true;
       if (hint) hint.classList.add("is-gone");
@@ -132,8 +177,8 @@
     }
     if (!moved) return;
 
-    // Vitesse lissée : une seule image peut donner un delta aberrant, qui
-    // se retrouverait multiplié par l'inertie.
+    // Vitesse lissée : une seule image peut donner un écart aberrant, qui se
+    // retrouverait multiplié par l'inertie.
     vx = brider(vx * 0.6 + (e.clientX - lastX) * 0.4);
     vy = brider(vy * 0.6 + (e.clientY - lastY) * 0.4);
     lastX = e.clientX;
@@ -154,18 +199,22 @@
   stage.addEventListener("pointerup", relacher);
   stage.addEventListener("pointercancel", relacher);
 
+  // Ceinture et bretelles : certains navigateurs lancent un glisser-déposer
+  // natif sur l'image avant même que le CSS n'ait son mot à dire.
+  stage.addEventListener("dragstart", function (e) { e.preventDefault(); });
+
   /* La marque suit la souris, bornée et lissée : collée au curseur le
      mouvement serait nerveux. */
   if (mark && !calme) {
     var vise = 0, actuel = 0, anime = false;
 
-    function tourner() {
+    var tourner = function () {
       var ecart = vise - actuel;
       if (Math.abs(ecart) < 0.01) { actuel = vise; anime = false; }
       actuel += ecart * 0.08;
       mark.style.setProperty("--spin", actuel.toFixed(2) + "deg");
       if (anime) requestAnimationFrame(tourner);
-    }
+    };
 
     window.addEventListener("pointermove", function (e) {
       vise = ((e.clientX / window.innerWidth) * 2 - 1) * 18;
@@ -174,7 +223,7 @@
   }
 
   /* -----------------------------------------------------------
-     3. Modale — la tuile s'agrandit jusqu'au panneau (FLIP)
+     4. Modale — la tuile s'agrandit jusqu'au panneau (FLIP)
      ----------------------------------------------------------- */
 
   var rendre = null;       // l'élément à qui rendre le focus
@@ -223,7 +272,6 @@
       });
     }
 
-    document.body.style.overflow = "hidden";
     sClose.focus({ preventScroll: true });
   }
 
@@ -256,13 +304,14 @@
     }
   }
 
-  tiles.forEach(function (tile) {
-    var btn = tile.querySelector(".tile__btn");
+  // Délégation : les copies du plan sont créées après coup, un écouteur par
+  // bouton les manquerait.
+  stage.addEventListener("click", function (e) {
+    if (moved) { e.preventDefault(); return; }   // c'était un glissement
+    var btn = e.target.closest(".tile__btn");
     if (!btn) return;
-    btn.addEventListener("click", function (e) {
-      if (moved) { e.preventDefault(); return; }   // c'était un glissement
-      ouvrir(tile);
-    });
+    var tile = btn.closest(".tile");
+    if (tile) ouvrir(tile);
   });
 
   sClose.addEventListener("click", fermer);

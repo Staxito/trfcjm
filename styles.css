@@ -54,6 +54,10 @@ a { color: inherit; text-decoration: none; }
   inset: 0;
   overflow: hidden;
   cursor: grab;
+  /* Sans ça, glisser sélectionne le contenu et Chromium teinte toutes les
+     images en bleu — ce qui se voit dès le premier geste. */
+  user-select: none;
+  -webkit-user-select: none;
   /* Indispensable au tactile : sans ça le navigateur défile au lieu de
      laisser le script gérer le glissement. */
   touch-action: none;
@@ -61,15 +65,23 @@ a { color: inherit; text-decoration: none; }
 
 .stage.is-dragging { cursor: grabbing; }
 
+/* Le champ porte le déplacement ; il contient plusieurs copies du plan,
+   posées en damier par app.js, pour qu'aucun bord ne soit jamais atteint. */
+.field {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* --px / --py sont écrits par app.js, déjà ramenés dans [-plan, 0). */
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+  will-change: transform;
+}
+
 .world {
   position: absolute;
   top: 0;
   left: 0;
   width: var(--world-w);
   height: var(--world-h);
-  /* --px / --py sont écrits par app.js. */
-  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
-  will-change: transform;
 }
 
 /* --- Tuiles --------------------------------------------------- */
@@ -105,6 +117,9 @@ a { color: inherit; text-decoration: none; }
 }
 
 .tile__drift img {
+  /* Empêche le « fantôme » de glisser-déposer natif de l'image, qui prend la
+     main sur le déplacement du plan. */
+  -webkit-user-drag: none;
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
@@ -132,20 +147,40 @@ a { color: inherit; text-decoration: none; }
 
 /* --- La marque ------------------------------------------------ */
 
+/* Ancrée au centre de l'écran : elle ne se déplace plus avec le plan, et
+   reste donc toujours visible pendant l'exploration. La translation de
+   centrage doit précéder la rotation, sinon la marque pivote autour du coin
+   supérieur gauche de la fenêtre. */
 .mark {
-  position: absolute;
-  left: 44%;
-  top: 30%;
-  width: 72px;
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: 76px;
   height: auto;
-  transform: rotate(var(--spin, 0deg));
+  transform: translate(-50%, -50%) rotate(var(--spin, 0deg));
   will-change: transform;
   pointer-events: none;
+  /* Même raison que le menu : au centre de l'écran, la marque passe sur des
+     images noires où son encre sombre disparaissait. On la blanchit d'abord
+     (le fondu « différence » n'inverse le fond que si la source est blanche),
+     puis elle affiche l'inverse de ce qu'elle recouvre. */
+  filter: invert(1);
+  mix-blend-mode: difference;
 }
 
 /* --- Chrome du site ------------------------------------------- */
 
-.nav, .social, .hint { position: fixed; z-index: 3; }
+/* Le menu passe devant des images très contrastées : en encre fixe, « about »
+   disparaissait sur une tuile noire. En fondu « différence », le texte affiche
+   l'inverse de ce qu'il recouvre — sombre sur le fond clair, clair sur une
+   image noire — donc toujours lisible, sans pastille ni ombre portée. */
+.nav, .social, .hint {
+  position: fixed;
+  z-index: 3;
+  color: #fff;
+  mix-blend-mode: difference;
+}
 
 .nav {
   left: 4.1%;
@@ -175,7 +210,7 @@ a { color: inherit; text-decoration: none; }
   margin: 0;
   font-size: 0.75rem;
   letter-spacing: 0.08em;
-  color: #9a9a9e;
+  color: #8e8e92;
   transition: opacity 0.6s ease;
   pointer-events: none;
 }
@@ -283,7 +318,7 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 820px) {
   :root { --world-w: 1180px; --world-h: 1700px; --tile-scale: 1.9; }
 
-  .mark { width: 54px; }
+  .mark { width: 58px; }
 
   .nav { font-size: 1.25rem; bottom: 6.5rem; left: 1.5rem; }
   .social { right: auto; left: 1.5rem; bottom: 3rem; }
@@ -301,6 +336,6 @@ a { color: inherit; text-decoration: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .tile__drift { animation: none; }
-  .mark { transform: none; }
+  .mark { transform: translate(-50%, -50%); }
   .veil, .sheet__body, .sheet__close, .tile__drift img { transition: none; }
 }
