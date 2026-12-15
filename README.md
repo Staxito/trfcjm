@@ -2,8 +2,9 @@
 
 Un plan **sans fin** qu'on fait glisser pour découvrir les projets : il se
 répète dans toutes les directions, on n'atteint jamais de bord. Les tuiles
-dérivent doucement, la marque reste au centre de l'écran, et au clic la carte
-s'agrandit en modale par-dessus le plan resté visible et flouté.
+dérivent doucement. La marque, fixe au centre de l'écran, **attire comme un
+aimant** la carte qui s'en approche et la recentre sous elle ; un clic ouvre
+alors le projet en modale, par-dessus le plan resté visible et flouté.
 
 En ligne sur **[trfcjm.com](https://trfcjm.com)** · Instagram :
 [@trfcjm](https://www.instagram.com/trfcjm/)
@@ -50,9 +51,28 @@ plutôt que cachés dans le JavaScript.
 | Taille des tuiles | `--w` de chaque `<figure>` (en % du plan) |
 | Taille des tuiles sur mobile | `--tile-scale` dans la requête média |
 | Amplitude de la dérive | `alea(-16, 16)` dans `app.js` |
+| Portée de l'aimant | `RAYON` dans `app.js` (280 px) |
 | Inertie après le glissement | `FREIN` dans `app.js` |
 
 ## Ce qui mérite une explication
+
+**L'aimant n'agit qu'au relâchement.** Tirer la carte sous le doigt pendant le
+geste donnerait l'impression de lutter contre la page. Quand l'inertie
+s'essouffle, la carte la plus proche du centre — si elle est à moins de 280 px —
+est recentrée sous la marque.
+
+Sa dérive est **mise en pause avant** le recentrage : sans cela la carte
+continue de bouger pendant qu'on la rattrape, et on court après une cible
+mouvante. Elle repart dès qu'un nouveau geste commence.
+
+La libération se déclenche au premier mouvement réel, pas au `pointerdown` : un
+clic commence lui aussi par un `pointerdown`, et la carte serait relâchée juste
+avant d'ouvrir son projet — elle dériverait alors pendant qu'on lit la modale.
+
+**La carte tenue grandit de 6 %** pour signaler qu'un clic l'ouvrira. La mise à
+l'échelle porte sur `.tile` et non sur `.tile__drift` : la transformation de ce
+dernier appartient à l'animation de dérive, et même en pause une animation
+l'emporte sur une déclaration ordinaire.
 
 **Le plan se répète en damier.** `app.js` crée trois copies du plan autour de
 l'originale et ramène le déplacement modulo sa taille : la copie d'origine

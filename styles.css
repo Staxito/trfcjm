@@ -133,6 +133,16 @@ a { color: inherit; text-decoration: none; }
 /* La tuile ouverte est masquée : c'est la modale qui la représente. */
 .tile.is-open .tile__drift { opacity: 0; }
 
+/* Carte tenue par la marque : elle grandit un peu pour signaler qu'un clic
+   l'ouvrira. La mise à l'échelle porte sur .tile et non sur .tile__drift,
+   dont la transformation appartient à l'animation de dérive — même en pause,
+   une animation l'emporte sur une déclaration ordinaire. */
+.tile {
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.tile.is-magnet { transform: scale(1.06); z-index: 1; }
+
 @keyframes drift {
   0%   { transform: translate(0, 0); }
   25%  { transform: translate(var(--dx), calc(var(--dy) * -0.6)); }
@@ -335,6 +345,8 @@ a { color: inherit; text-decoration: none; }
 /* --- Accessibilité -------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
+  .tile { transition: none; }
+  .tile.is-magnet { transform: none; }
   .tile__drift { animation: none; }
   .mark { transform: translate(-50%, -50%); }
   .veil, .sheet__body, .sheet__close, .tile__drift img { transition: none; }

@@ -138,15 +138,99 @@
     vx *= FREIN;
     vy *= FREIN;
     poser(cx + vx, cy + vy);
-    if (Math.abs(vx) > 0.15 || Math.abs(vy) > 0.15) {
+    if (Math.abs(vx) > 0.6 || Math.abs(vy) > 0.6) {
       glisse = requestAnimationFrame(inertie);
+    } else {
+      // La course est finie : la marque attrape la carte la plus proche.
+      aimanter();
     }
+  }
+
+  /* -----------------------------------------------------------
+     3 bis. L'aimant — la marque, fixe au centre, attire la carte
+     qui s'en approche et la recentre sous elle.
+
+     L'attraction n'agit qu'au relâchement, jamais pendant le geste :
+     tirer la carte sous le doigt donnerait l'impression de lutter
+     contre la page.
+     ----------------------------------------------------------- */
+
+  var RAYON = 280;        // px : au-delà, aucune carte n'est attrapée
+  var aimant = null;      // la carte actuellement tenue par la marque
+  var tirage = 0;         // l'animation de recentrage en cours
+
+  function centreEcran() {
+    return [window.innerWidth / 2, window.innerHeight / 2];
+  }
+
+  function plusProche() {
+    var c = centreEcran();
+    var gagnante = null, mini = Infinity;
+    [].forEach.call(field.querySelectorAll(".tile"), function (t) {
+      var r = t.getBoundingClientRect();
+      // Inutile de mesurer les copies hors écran.
+      if (r.right < 0 || r.bottom < 0 ||
+          r.left > window.innerWidth || r.top > window.innerHeight) return;
+      var dx = r.left + r.width / 2 - c[0];
+      var dy = r.top + r.height / 2 - c[1];
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < mini) { mini = d; gagnante = t; }
+    });
+    return mini <= RAYON ? gagnante : null;
+  }
+
+  function liberer() {
+    cancelAnimationFrame(tirage);
+    if (!aimant) return;
+    aimant.classList.remove("is-magnet");
+    var d = aimant.querySelector(".tile__drift");
+    if (d) d.style.animationPlayState = "";
+    aimant = null;
+  }
+
+  function aimanter() {
+    if (ouverte || dragging) return;
+    var cible = plusProche();
+    if (!cible) { liberer(); return; }
+    if (cible === aimant) return;
+    liberer();
+
+    // On fige d'abord sa dérive : sans ça, la carte continue de bouger
+    // pendant qu'on la recentre, et on court après une cible mouvante.
+    var drift = cible.querySelector(".tile__drift");
+    if (drift) drift.style.animationPlayState = "paused";
+
+    aimant = cible;
+    cible.classList.add("is-magnet");
+
+    var r = cible.getBoundingClientRect();
+    var c = centreEcran();
+    var viseX = cx + (c[0] - (r.left + r.width / 2));
+    var viseY = cy + (c[1] - (r.top + r.height / 2));
+
+    if (calme) { poser(viseX, viseY); return; }
+
+    var tirer = function () {
+      var ex = viseX - cx, ey = viseY - cy;
+      if (Math.abs(ex) < 0.3 && Math.abs(ey) < 0.3) {
+        poser(viseX, viseY);
+        return;
+      }
+      poser(cx + ex * 0.16, cy + ey * 0.16);
+      tirage = requestAnimationFrame(tirer);
+    };
+    tirage = requestAnimationFrame(tirer);
   }
 
   stage.addEventListener("pointerdown", function (e) {
     if (e.button !== 0 && e.pointerType === "mouse") return;
     if (ouverte) return;   // le voile masque le plan : il ne doit pas bouger dessous
     cancelAnimationFrame(glisse);
+    // On interrompt un recentrage en cours, mais on ne libère PAS la carte
+    // ici : un clic commence aussi par un pointerdown, et la carte serait
+    // relâchée juste avant d'ouvrir son projet. La libération attend qu'un
+    // vrai glissement soit engagé (voir pointermove).
+    cancelAnimationFrame(tirage);
     dragging = true;
     moved = false;
     vx = vy = 0;
@@ -170,6 +254,7 @@
     // glissement : sans ce seuil, ouvrir une tuile devient impossible au doigt.
     if (!moved && Math.abs(dx) + Math.abs(dy) > 6) {
       moved = true;
+      liberer();        // c'est bien un geste : on reprend la carte à la marque
       if (hint) hint.classList.add("is-gone");
       // Maintenant seulement : le pointeur peut sortir du plan sans que le
       // glissement s'interrompe.
@@ -193,7 +278,10 @@
     if (e && e.pointerId != null && stage.hasPointerCapture(e.pointerId)) {
       stage.releasePointerCapture(e.pointerId);
     }
-    if (moved && !calme) glisse = requestAnimationFrame(inertie);
+    if (!moved) return;
+    // Sans inertie, on passe directement à l'aimant.
+    if (calme) { aimanter(); return; }
+    glisse = requestAnimationFrame(inertie);
   }
 
   stage.addEventListener("pointerup", relacher);
