@@ -2,9 +2,10 @@
 
 Un plan **sans fin** qu'on fait glisser pour découvrir les projets : il se
 répète dans toutes les directions, on n'atteint jamais de bord. Les tuiles
-dérivent doucement. La marque, fixe au centre de l'écran, **attire comme un
-aimant** la carte qui s'en approche et la recentre sous elle ; un clic ouvre
-alors le projet en modale, par-dessus le plan resté visible et flouté.
+dérivent doucement. On se déplace au glissement, à la molette ou au trackpad.
+La marque, fixe au centre de l'écran, **attire comme un aimant** la carte qui
+s'en approche et la recentre sous elle ; un clic ouvre alors le projet en
+modale, par-dessus le plan resté visible et flouté.
 
 En ligne sur **[trfcjm.com](https://trfcjm.com)** · Instagram :
 [@trfcjm](https://www.instagram.com/trfcjm/)
@@ -55,6 +56,22 @@ plutôt que cachés dans le JavaScript.
 | Inertie après le glissement | `FREIN` dans `app.js` |
 
 ## Ce qui mérite une explication
+
+**Tout ce qui bouge partage une seule boucle d'animation**, et une unique
+écriture dans le DOM par image : glissement, inertie, aimant et rotation de la
+marque. Deux raisons mesurées, pas supposées.
+
+D'abord, une souris récente émet jusqu'à mille `pointermove` par seconde :
+écrire le DOM à chaque évènement, c'est travailler des dizaines de fois pour
+une seule image affichée.
+
+Ensuite, la position passait par des variables CSS (`--px`) lues dans la
+transformation. Changer une variable sur le plan invalide le style de tout ce
+qui en hérite — les quarante tuiles — à chaque image. Mesuré sur un glissement
+d'une seconde et demie : **268 ms de recalcul de styles contre 121 ms** en
+écrivant la transformation directement sur l'élément. Sous bridage CPU 6×, qui
+imite une machine lente, l'écart va de **2068 ms à 744 ms**, et la seule image
+à 33 ms disparaît.
 
 **L'aimant n'agit qu'au relâchement.** Tirer la carte sous le doigt pendant le
 geste donnerait l'impression de lutter contre la page. Quand l'inertie

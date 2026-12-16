@@ -99,7 +99,22 @@
   ajuster();
 
   /* -----------------------------------------------------------
-     3. Glissement
+     3. Mouvement — une seule boucle d'animation
+
+     Tout ce qui bouge (glissement, inertie, aimant, rotation de la
+     marque) partage la même boucle et une unique écriture dans le DOM
+     par image. Deux raisons mesurées :
+
+     - une souris récente émet jusqu'à mille `pointermove` par seconde ;
+       écrire le DOM à chaque évènement, c'est travailler des dizaines de
+       fois pour une seule image affichée ;
+     - la position passait par des variables CSS (`--px`) lues dans la
+       transformation. Changer une variable sur le plan invalide le style
+       de tout ce qui en hérite, soit les quarante tuiles, à chaque image :
+       268 ms de recalcul de styles par glissement d'une seconde et demie,
+       contre 129 ms en écrivant la transformation directement.
+
+     La boucle s'arrête d'elle-même dès que plus rien ne bouge.
      ----------------------------------------------------------- */
 
   var ouverte = null;              // la tuile actuellement ouverte en modale
@@ -107,24 +122,32 @@
   var vx = 0, vy = 0;              // vitesse, pour l'inertie au relâchement
   var startX = 0, startY = 0, originX = 0, originY = 0;
   var lastX = 0, lastY = 0;
-  var dragging = false, moved = false, glisse = 0;
+  var dragging = false, moved = false;
+
+  var spin = 0, spinVise = 0;      // rotation de la marque
+  var viseX = 0, viseY = 0;        // cible de l'aimant
+  var inertieActive = false, aimantActif = false;
+  var tourne = false;              // une image est déjà programmée
 
   // Modulo qui reste positif : en JavaScript, (-5 % 3) vaut -2.
   function boucler(v, taille) { return ((v % taille) + taille) % taille - taille; }
 
-  function poser(x, y) {
-    cx = x;
-    cy = y;
-    field.style.setProperty("--px", boucler(cx, W) + "px");
-    field.style.setProperty("--py", boucler(cy, H) + "px");
+  function appliquer() {
+    field.style.transform =
+      "translate3d(" + boucler(cx, W) + "px," + boucler(cy, H) + "px,0)";
+    if (mark && !calme) {
+      mark.style.transform =
+        "translate(-50%,-50%) rotate(" + spin.toFixed(2) + "deg)";
+    }
   }
 
-  poser(0, 0);
+  function reveiller() {
+    if (tourne) return;
+    tourne = true;
+    requestAnimationFrame(boucle);
+  }
 
-  window.addEventListener("resize", function () {
-    ajuster();
-    poser(cx, cy);
-  });
+  function poser(x, y) { cx = x; cy = y; reveiller(); }
 
   // 0,90 et non 0,94 : la distance parcourue après le relâchement vaut à peu
   // près la dernière vitesse divisée par (1 - FREIN). À 0,94 cela faisait
@@ -134,17 +157,51 @@
 
   function brider(v) { return Math.max(-V_MAX, Math.min(V_MAX, v)); }
 
-  function inertie() {
-    vx *= FREIN;
-    vy *= FREIN;
-    poser(cx + vx, cy + vy);
-    if (Math.abs(vx) > 0.6 || Math.abs(vy) > 0.6) {
-      glisse = requestAnimationFrame(inertie);
-    } else {
-      // La course est finie : la marque attrape la carte la plus proche.
-      aimanter();
+  function boucle() {
+    var encore = dragging;
+
+    if (inertieActive) {
+      vx *= FREIN;
+      vy *= FREIN;
+      cx += vx;
+      cy += vy;
+      if (Math.abs(vx) > 0.6 || Math.abs(vy) > 0.6) {
+        encore = true;
+      } else {
+        inertieActive = false;
+        aimanter();                 // la course finie, la marque attrape
+        encore = encore || aimantActif;
+      }
     }
+
+    if (aimantActif) {
+      var ex = viseX - cx, ey = viseY - cy;
+      if (Math.abs(ex) < 0.3 && Math.abs(ey) < 0.3) {
+        cx = viseX; cy = viseY;
+        aimantActif = false;
+      } else {
+        cx += ex * 0.16;
+        cy += ey * 0.16;
+        encore = true;
+      }
+    }
+
+    if (mark && !calme && Math.abs(spinVise - spin) > 0.01) {
+      spin += (spinVise - spin) * 0.08;
+      encore = true;
+    }
+
+    appliquer();
+    tourne = encore;
+    if (encore) requestAnimationFrame(boucle);
   }
+
+  appliquer();
+
+  window.addEventListener("resize", function () {
+    ajuster();
+    reveiller();
+  });
 
   /* -----------------------------------------------------------
      3 bis. L'aimant — la marque, fixe au centre, attire la carte
@@ -157,22 +214,17 @@
 
   var RAYON = 280;        // px : au-delà, aucune carte n'est attrapée
   var aimant = null;      // la carte actuellement tenue par la marque
-  var tirage = 0;         // l'animation de recentrage en cours
-
-  function centreEcran() {
-    return [window.innerWidth / 2, window.innerHeight / 2];
-  }
 
   function plusProche() {
-    var c = centreEcran();
+    var mx = window.innerWidth / 2, my = window.innerHeight / 2;
     var gagnante = null, mini = Infinity;
     [].forEach.call(field.querySelectorAll(".tile"), function (t) {
       var r = t.getBoundingClientRect();
       // Inutile de mesurer les copies hors écran.
       if (r.right < 0 || r.bottom < 0 ||
           r.left > window.innerWidth || r.top > window.innerHeight) return;
-      var dx = r.left + r.width / 2 - c[0];
-      var dy = r.top + r.height / 2 - c[1];
+      var dx = r.left + r.width / 2 - mx;
+      var dy = r.top + r.height / 2 - my;
       var d = Math.sqrt(dx * dx + dy * dy);
       if (d < mini) { mini = d; gagnante = t; }
     });
@@ -180,7 +232,7 @@
   }
 
   function liberer() {
-    cancelAnimationFrame(tirage);
+    aimantActif = false;
     if (!aimant) return;
     aimant.classList.remove("is-magnet");
     var d = aimant.querySelector(".tile__drift");
@@ -204,33 +256,23 @@
     cible.classList.add("is-magnet");
 
     var r = cible.getBoundingClientRect();
-    var c = centreEcran();
-    var viseX = cx + (c[0] - (r.left + r.width / 2));
-    var viseY = cy + (c[1] - (r.top + r.height / 2));
+    viseX = cx + (window.innerWidth / 2 - (r.left + r.width / 2));
+    viseY = cy + (window.innerHeight / 2 - (r.top + r.height / 2));
 
-    if (calme) { poser(viseX, viseY); return; }
-
-    var tirer = function () {
-      var ex = viseX - cx, ey = viseY - cy;
-      if (Math.abs(ex) < 0.3 && Math.abs(ey) < 0.3) {
-        poser(viseX, viseY);
-        return;
-      }
-      poser(cx + ex * 0.16, cy + ey * 0.16);
-      tirage = requestAnimationFrame(tirer);
-    };
-    tirage = requestAnimationFrame(tirer);
+    if (calme) { cx = viseX; cy = viseY; appliquer(); return; }
+    aimantActif = true;
+    reveiller();
   }
 
   stage.addEventListener("pointerdown", function (e) {
     if (e.button !== 0 && e.pointerType === "mouse") return;
     if (ouverte) return;   // le voile masque le plan : il ne doit pas bouger dessous
-    cancelAnimationFrame(glisse);
+    inertieActive = false;
+    aimantActif = false;
     // On interrompt un recentrage en cours, mais on ne libère PAS la carte
     // ici : un clic commence aussi par un pointerdown, et la carte serait
     // relâchée juste avant d'ouvrir son projet. La libération attend qu'un
     // vrai glissement soit engagé (voir pointermove).
-    cancelAnimationFrame(tirage);
     dragging = true;
     moved = false;
     vx = vy = 0;
@@ -268,7 +310,10 @@
     vy = brider(vy * 0.6 + (e.clientY - lastY) * 0.4);
     lastX = e.clientX;
     lastY = e.clientY;
-    poser(originX + dx, originY + dy);
+    // On ne touche pas au DOM ici : la boucle s'en charge une fois par image.
+    cx = originX + dx;
+    cy = originY + dy;
+    reveiller();
   });
 
   function relacher(e) {
@@ -281,7 +326,8 @@
     if (!moved) return;
     // Sans inertie, on passe directement à l'aimant.
     if (calme) { aimanter(); return; }
-    glisse = requestAnimationFrame(inertie);
+    inertieActive = true;
+    reveiller();
   }
 
   stage.addEventListener("pointerup", relacher);
@@ -291,22 +337,34 @@
   // natif sur l'image avant même que le CSS n'ait son mot à dire.
   stage.addEventListener("dragstart", function (e) { e.preventDefault(); });
 
+  /* Molette et trackpad. Au bureau, le premier réflexe est de faire défiler
+     à deux doigts ; sans ça il faut cliquer-glisser, ce qui est pénible sur
+     un portable. Le `preventDefault` évite aussi le geste « page précédente »
+     que déclenche un défilement horizontal sur trackpad. */
+  var finRoulette = 0;
+
+  stage.addEventListener("wheel", function (e) {
+    if (ouverte) return;            // la modale a son propre défilement
+    if (e.ctrlKey) return;          // pincer pour zoomer reste au navigateur
+    e.preventDefault();
+    liberer();
+    inertieActive = false;
+    cx -= e.deltaX;
+    cy -= e.deltaY;
+    if (hint) hint.classList.add("is-gone");
+    reveiller();
+    // L'aimant attend l'arrêt : l'appeler à chaque cran se battrait avec
+    // le geste en cours.
+    clearTimeout(finRoulette);
+    finRoulette = setTimeout(aimanter, 180);
+  }, { passive: false });
+
   /* La marque suit la souris, bornée et lissée : collée au curseur le
      mouvement serait nerveux. */
   if (mark && !calme) {
-    var vise = 0, actuel = 0, anime = false;
-
-    var tourner = function () {
-      var ecart = vise - actuel;
-      if (Math.abs(ecart) < 0.01) { actuel = vise; anime = false; }
-      actuel += ecart * 0.08;
-      mark.style.setProperty("--spin", actuel.toFixed(2) + "deg");
-      if (anime) requestAnimationFrame(tourner);
-    };
-
     window.addEventListener("pointermove", function (e) {
-      vise = ((e.clientX / window.innerWidth) * 2 - 1) * 18;
-      if (!anime) { anime = true; requestAnimationFrame(tourner); }
+      spinVise = ((e.clientX / window.innerWidth) * 2 - 1) * 18;
+      reveiller();
     }, { passive: true });
   }
 

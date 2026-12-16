@@ -71,8 +71,10 @@ a { color: inherit; text-decoration: none; }
   position: absolute;
   top: 0;
   left: 0;
-  /* --px / --py sont écrits par app.js, déjà ramenés dans [-plan, 0). */
-  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+  /* app.js écrit la transformation directement sur cet élément, et non via
+     une variable CSS : changer une variable ici invaliderait le style des
+     quarante tuiles qui en héritent, à chaque image. */
+  transform: translate3d(0, 0, 0);
   will-change: transform;
 }
 
@@ -168,7 +170,8 @@ a { color: inherit; text-decoration: none; }
   z-index: 2;
   width: 76px;
   height: auto;
-  transform: translate(-50%, -50%) rotate(var(--spin, 0deg));
+  /* La rotation est écrite par app.js, dans la même image que le plan. */
+  transform: translate(-50%, -50%);
   will-change: transform;
   pointer-events: none;
   /* Même raison que le menu : au centre de l'écran, la marque passe sur des
