@@ -30,153 +30,145 @@
   <div class="field" id="field">
     <div class="world" id="world">
 
-      <!-- Une tuile = une image + son <figcaption>. La légende ne s'affiche
-           pas sur le plan : elle remplit la modale au clic. C'est donc ici
-           qu'on écrit les textes, pas dans le JavaScript.
-           Pour changer une image : écrase assets/works/0N.webp. -->
+      <!-- Une tuile = une image, et le numero d'oeuvre qui la relie a son
+           texte (voir le bloc « LES TEXTES DES PROJETS » plus bas). Deux
+           tuiles peuvent porter le meme numero : le plan repete les projets
+           pour ne jamais paraitre vide.
+           Pour changer une image : ecrase assets/works/0N.webp. -->
 
-      <figure class="tile" style="--x: 8%; --y: 10%; --w: 11%;">
-        <button class="tile__btn" type="button">
+      <figure class="tile" data-oeuvre="01" style="--x: 8%; --y: 10%; --w: 11%;">
+        <button class="tile__btn" type="button" aria-labelledby="titre-01">
           <span class="tile__drift">
             <img src="assets/works/01.webp" alt="" width="1200" height="1200"
                  draggable="false">
           </span>
         </button>
-        <figcaption>
-          <h2>Projet 01</h2>
-        <!-- À REMPLACER — deux ou trois phrases sur le projet. -->
-          <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a donné.</p>
-          <p class="meta">2026 — direction artistique</p>
-        </figcaption>
       </figure>
 
-      <figure class="tile" style="--x: 34%; --y: 6%; --w: 10%;">
-        <button class="tile__btn" type="button">
+      <figure class="tile" data-oeuvre="03" style="--x: 34%; --y: 6%; --w: 10%;">
+        <button class="tile__btn" type="button" aria-labelledby="titre-03">
           <span class="tile__drift">
             <img src="assets/works/03.webp" alt="" width="1200" height="1200"
                  draggable="false">
           </span>
         </button>
-        <figcaption>
-          <h2>Projet 03</h2>
-          <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a donné.</p>
-          <p class="meta">2025 — illustration</p>
-        </figcaption>
       </figure>
 
-      <figure class="tile" style="--x: 62%; --y: 12%; --w: 12%;">
-        <button class="tile__btn" type="button">
+      <figure class="tile" data-oeuvre="05" style="--x: 62%; --y: 12%; --w: 12%;">
+        <button class="tile__btn" type="button" aria-labelledby="titre-05">
           <span class="tile__drift">
             <img src="assets/works/05.webp" alt="" width="1200" height="1200"
                  draggable="false">
           </span>
         </button>
-        <figcaption>
-          <h2>Projet 05</h2>
-          <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a donné.</p>
-          <p class="meta">2024 — identité visuelle</p>
-        </figcaption>
       </figure>
 
-      <figure class="tile" style="--x: 86%; --y: 34%; --w: 9%;">
-        <button class="tile__btn" type="button">
+      <figure class="tile" data-oeuvre="02" style="--x: 86%; --y: 34%; --w: 9%;">
+        <button class="tile__btn" type="button" aria-labelledby="titre-02">
           <span class="tile__drift">
             <img src="assets/works/02.webp" alt="" width="1200" height="1200"
                  draggable="false">
           </span>
         </button>
-        <figcaption>
-          <h2>Projet 02</h2>
-          <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a donné.</p>
-          <p class="meta">2026 — édition</p>
-        </figcaption>
       </figure>
 
-      <figure class="tile" style="--x: 20%; --y: 36%; --w: 10%;">
-        <button class="tile__btn" type="button">
+      <figure class="tile" data-oeuvre="04" style="--x: 20%; --y: 36%; --w: 10%;">
+        <button class="tile__btn" type="button" aria-labelledby="titre-04">
           <span class="tile__drift">
             <img src="assets/works/04.webp" alt="" width="1200" height="1200"
                  draggable="false">
           </span>
         </button>
-        <figcaption>
-          <h2>Projet 04</h2>
-          <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a donné.</p>
-          <p class="meta">2025 — photographie</p>
-        </figcaption>
       </figure>
 
-      <figure class="tile" style="--x: 47%; --y: 40%; --w: 11%;">
-        <button class="tile__btn" type="button">
+      <figure class="tile" data-oeuvre="01" style="--x: 47%; --y: 40%; --w: 11%;">
+        <button class="tile__btn" type="button" aria-labelledby="titre-01">
           <span class="tile__drift">
             <img src="assets/works/01.webp" alt="" width="1200" height="1200"
                  draggable="false">
           </span>
         </button>
-        <figcaption>
-          <h2>Projet 01</h2>
-          <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a donné.</p>
-          <p class="meta">2026 — direction artistique</p>
-        </figcaption>
       </figure>
 
-      <figure class="tile" style="--x: 72%; --y: 62%; --w: 10%;">
-        <button class="tile__btn" type="button">
+      <figure class="tile" data-oeuvre="03" style="--x: 72%; --y: 62%; --w: 10%;">
+        <button class="tile__btn" type="button" aria-labelledby="titre-03">
           <span class="tile__drift">
             <img src="assets/works/03.webp" alt="" width="1200" height="1200"
                  draggable="false">
           </span>
         </button>
-        <figcaption>
-          <h2>Projet 03</h2>
-          <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a donné.</p>
-          <p class="meta">2025 — illustration</p>
-        </figcaption>
       </figure>
 
-      <figure class="tile" style="--x: 10%; --y: 62%; --w: 12%;">
-        <button class="tile__btn" type="button">
+      <figure class="tile" data-oeuvre="05" style="--x: 10%; --y: 62%; --w: 12%;">
+        <button class="tile__btn" type="button" aria-labelledby="titre-05">
           <span class="tile__drift">
             <img src="assets/works/05.webp" alt="" width="1200" height="1200"
                  draggable="false">
           </span>
         </button>
-        <figcaption>
-          <h2>Projet 05</h2>
-          <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a donné.</p>
-          <p class="meta">2024 — identité visuelle</p>
-        </figcaption>
       </figure>
 
-      <figure class="tile" style="--x: 38%; --y: 72%; --w: 9%;">
-        <button class="tile__btn" type="button">
+      <figure class="tile" data-oeuvre="02" style="--x: 38%; --y: 72%; --w: 9%;">
+        <button class="tile__btn" type="button" aria-labelledby="titre-02">
           <span class="tile__drift">
             <img src="assets/works/02.webp" alt="" width="1200" height="1200"
                  draggable="false">
           </span>
         </button>
-        <figcaption>
-          <h2>Projet 02</h2>
-          <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a donné.</p>
-          <p class="meta">2026 — édition</p>
-        </figcaption>
       </figure>
 
-      <figure class="tile" style="--x: 58%; --y: 80%; --w: 10%;">
-        <button class="tile__btn" type="button">
+      <figure class="tile" data-oeuvre="04" style="--x: 58%; --y: 80%; --w: 10%;">
+        <button class="tile__btn" type="button" aria-labelledby="titre-04">
           <span class="tile__drift">
             <img src="assets/works/04.webp" alt="" width="1200" height="1200"
                  draggable="false">
           </span>
         </button>
-        <figcaption>
-          <h2>Projet 04</h2>
-          <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a donné.</p>
-          <p class="meta">2025 — photographie</p>
-        </figcaption>
       </figure>
 
     </div>
+  </div>
+</div>
+
+<!-- LES TEXTES DES PROJETS — le seul endroit à modifier.
+     Un bloc par projet ; il remplit la modale de toutes les tuiles qui
+     portent le même data-oeuvre. Le <h2> sert aussi de nom accessible au
+     bouton de la tuile, d'où son id. -->
+<div class="textes" id="textes" hidden>
+  <div class="texte" id="oeuvre-01">
+    <h2 id="titre-01">Projet 01</h2>
+    <!-- À REMPLACER — deux ou trois phrases : pour qui, ce que le collectif
+         a fait, ce que ça a donné. -->
+    <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a donné.</p>
+    <p class="meta">2026 — direction artistique</p>
+  </div>
+  <div class="texte" id="oeuvre-02">
+    <h2 id="titre-02">Projet 02</h2>
+    <!-- À REMPLACER — deux ou trois phrases : pour qui, ce que le collectif
+         a fait, ce que ça a donné. -->
+    <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a donné.</p>
+    <p class="meta">2026 — édition</p>
+  </div>
+  <div class="texte" id="oeuvre-03">
+    <h2 id="titre-03">Projet 03</h2>
+    <!-- À REMPLACER — deux ou trois phrases : pour qui, ce que le collectif
+         a fait, ce que ça a donné. -->
+    <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a donné.</p>
+    <p class="meta">2025 — illustration</p>
+  </div>
+  <div class="texte" id="oeuvre-04">
+    <h2 id="titre-04">Projet 04</h2>
+    <!-- À REMPLACER — deux ou trois phrases : pour qui, ce que le collectif
+         a fait, ce que ça a donné. -->
+    <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a donné.</p>
+    <p class="meta">2025 — photographie</p>
+  </div>
+  <div class="texte" id="oeuvre-05">
+    <h2 id="titre-05">Projet 05</h2>
+    <!-- À REMPLACER — deux ou trois phrases : pour qui, ce que le collectif
+         a fait, ce que ça a donné. -->
+    <p>Décris le projet : pour qui, ce que le collectif a fait, ce que ça a donné.</p>
+    <p class="meta">2024 — identité visuelle</p>
   </div>
 </div>
 

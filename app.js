@@ -389,7 +389,11 @@
 
   function ouvrir(tile) {
     var img = tile.querySelector("img");
-    var legende = tile.querySelector("figcaption");
+    // Le texte vit une seule fois dans #textes : deux tuiles peuvent montrer
+    // le meme projet, et une legende par tuile se dupliquerait quarante fois
+    // une fois les copies du plan creees.
+    var cle = tile.getAttribute("data-oeuvre");
+    var legende = cle ? document.getElementById("oeuvre-" + cle) : null;
     if (!img || ouverte) return;
 
     ouverte = tile;
