@@ -11,11 +11,11 @@ En ligne sur **[trfcjm.com](https://trfcjm.com)** · Instagram :
 [@trfcjm](https://www.instagram.com/trfcjm/)
 
 ```
-index.html        la page et les textes des projets
+index.html        la page, et les textes des projets (bloc #textes)
 styles.css        les styles
 app.js            glissement, dérive, modale
 assets/mark.svg   la marque
-assets/works/     les cinq images des projets (01 à 05, en WebP)
+assets/works/     les images des projets (01 à 04, en WebP)
 CNAME             le domaine, écrit par GitHub Pages
 ```
 
@@ -25,23 +25,34 @@ Fonts.
 
 ## Mettre vos projets
 
-**Les images** : écrase `assets/works/01.webp` … `05.webp` **en gardant les
+**Les images** : écrase `assets/works/01.webp` … `04.webp` **en gardant les
 mêmes noms**. Elles sont recadrées en carré, donc c'est le centre qui reste
 visible ; 1200 px de côté suffisent.
 
+**Les textes** : tout est dans le bloc `<div id="textes">`, à la fin de
+`index.html` — **un seul bloc par projet**, quel que soit le nombre de tuiles
+qui le montrent. Chaque tuile ne porte qu'un `data-oeuvre="01"` qui pointe
+dessus, et la modale va y chercher son contenu au clic. Le bloc est `hidden` :
+il ne s'affiche jamais sur le plan, mais il reste dans le HTML, donc éditable
+et lisible par les moteurs de recherche, plutôt que caché dans le JavaScript.
+
+Le `<h2>` sert aussi de nom accessible au bouton de la tuile (via
+`aria-labelledby`), d'où son `id` : ne le supprime pas.
+
 **Chaque projet est posé deux fois sur le plan**, à deux tailles et deux
-endroits — dix tuiles pour cinq projets. Avec cinq tuiles seulement, l'écran
+endroits — huit tuiles pour quatre projets. Avec une tuile par projet, l'écran
 était quasi vide entre deux glissements. Comme le plan se répète de toute façon,
 revoir une image n'a rien d'anormal.
 
-**Les textes** : dans `index.html`, chaque tuile contient un `<figcaption>` avec
-un titre, une description et une ligne de métadonnées. Ce bloc ne s'affiche pas
-sur le plan — c'est lui qui remplit la modale au clic. Les textes vivent donc
-dans le HTML, où ils restent éditables et lisibles par les moteurs de recherche,
-plutôt que cachés dans le JavaScript.
+La taille du plan est calée sur ce nombre de tuiles : mesuré sur 400 positions
+de caméra, on en voit **4,3 en moyenne** au bureau (3 au pire, 6 au mieux) et
+3,2 sur mobile. Si tu ajoutes ou retires des projets, ajuste `--world-w` et
+`--world-h` dans `styles.css` : l'aire du plan doit suivre le nombre de tuiles,
+sinon la page paraît vide ou surchargée.
 
-**Ajouter une tuile** : copie un bloc `<figure class="tile">`, change le
-`--x` / `--y` / `--w` de son attribut `style` et le nom du fichier image.
+**Ajouter un projet** : un bloc `<div class="texte" id="oeuvre-05">` dans
+`#textes`, puis une ou deux `<figure class="tile" data-oeuvre="05">` avec leur
+`--x` / `--y` / `--w` et le nom du fichier image.
 
 ## Régler le plan
 
@@ -145,8 +156,8 @@ dérive, ni rotation, ni expansion.
 |---|---|
 | Menu principal | Les cinq liens pointent sur `#` — les pages n'existent pas |
 | Lien `spotify` | L'adresse du profil du collectif |
-| `assets/works/` | Les huit vraies images |
-| `<figcaption>` | Les vrais titres et descriptions |
+| Textes des projets | Les titres, années et crédits sont les bons ; il manque la phrase de présentation de chacun |
+| Liens d'écoute | Seul le projet 01 a le sien (YouTube) |
 
 Le lien Instagram est déjà le bon.
 
